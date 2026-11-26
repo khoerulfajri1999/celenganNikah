@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CelenganNikah (WedSave) v1.3 — Tabungan & Anggaran Pernikahan Pasangan</title>
+    <title>CelenganNikah — Tabungan & Anggaran Pernikahan Pasangan</title>
     
     <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -722,10 +722,76 @@
     <!-- Footer -->
     <footer class="bg-[#d7e7dd] border-t border-sage-300 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sage-900">
-            <div><strong>CelenganNikah (WedSave) v1.3</strong> — Perencana Tabungan & Anggaran Pernikahan Pasangan</div>
+            <div><strong>CelenganNikah </strong> — Perencana Tabungan & Anggaran Pernikahan Pasangan</div>
             <div id="footer-storage-note">Sinkronisasi real-time antar perangkat & backup lokal otomatis</div>
         </div>
     </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: HUBUNGKAN PERANGKAT & SINKRONISASI KODE RUANG CELENGAN         -->
+    <!-- ===================================================================== -->
+    <div id="modal-invite" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-pop bg-cream-50 rounded-3xl max-w-md w-full p-6 border border-sage-200 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sage-200 text-sage-800 flex items-center justify-center">
+                        <i class="fa-solid fa-link"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sage-950 text-base">Hubungkan Perangkat Pasangan</h3>
+                        <p class="text-[11px] text-sage-800">Bagikan kode celengan agar HP & laptop tersinkronisasi</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeSyncModal()" class="w-8 h-8 rounded-full hover:bg-sage-200 flex items-center justify-center text-sage-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4">
+                <!-- Active Room Code -->
+                <div class="p-4 rounded-2xl bg-sage-100/90 border border-sage-300">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-sage-800 mb-1.5">Kode Ruang Celengan Anda Saat Ini</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="modal-current-room-code" readonly value="FAJRI-MARYAM" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-sage-300 font-mono text-sm font-extrabold text-sage-950 focus:outline-none">
+                        <button type="button" onclick="window.copyRoomCode()" class="px-3.5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i> Salin
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-sage-800 mt-2">
+                        <i class="fa-solid fa-circle-info mr-1 text-sage-700"></i> Masukkan kode ini di perangkat pasangan Anda agar tabungan & anggaran terhubung otomatis.
+                    </p>
+                </div>
+
+                <!-- Join Partner Room Code -->
+                <div class="p-4 rounded-2xl bg-blush-50/90 border border-blush-200">
+                    <label class="block text-xs font-bold text-blush-950 mb-1.5">Gabung ke Kode Celengan Pasangan</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="input-join-room-code" placeholder="Contoh: FAJRI-MARYAM" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-blush-300 font-mono text-xs font-bold uppercase text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-500">
+                        <button type="button" onclick="window.joinRoomCode()" class="px-4 py-2.5 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold transition shrink-0 cursor-pointer">
+                            Hubungkan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Create New Room & Backup JSON -->
+                <div class="pt-2 border-t border-sage-200/70 space-y-2.5">
+                    <button type="button" onclick="window.createNewRoom()" class="w-full py-2.5 px-4 rounded-xl bg-[#e7d8c1] hover:bg-[#dcc8aa] text-stone-900 border border-[#cbb799] text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-800"></i> Buat Kode Ruang Celengan Baru
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="window.exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-sage-200/80 hover:bg-sage-300 text-sage-950 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-download"></i> Unduh Backup JSON
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-blush-200/80 hover:bg-blush-300 text-blush-950 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-upload"></i> Pulihkan JSON
+                            <input type="file" accept=".json" onchange="window.importBackupJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- MODAL: UBAH TARGET TOTAL ANGGARAN & TANGGAL PERNIKAHAN                -->
@@ -982,7 +1048,7 @@
             return {
                 updatedAt: Date.now(),
                 profile: {
-                    coupleNames: 'FAJRI-MARYAM',
+                    coupleNames: 'Fajri & Maryam',
                     adminPin: DEFAULT_ADMIN_PIN
                 },
                 pockets: [
