@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CelenganNikah (WedSave) v1.3 — Tabungan & Anggaran Pernikahan Pasangan</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f3f8f5',
+                            100: '#e2efe7',
+                            200: '#c5dfd0',
+                            300: '#9bc7b0',
+                            400: '#6aa789',
+                            500: '#468a6a',
+                            600: '#336e53',
+                            700: '#295843',
+                            800: '#224737',
+                            900: '#1d3b2e',
+                        },
+                        blush: {
+                            50: '#fdf4f6',
+                            100: '#fbe7ec',
+                            200: '#f7d2dc',
+                            300: '#f0adc0',
+                            400: '#e67d9b',
+                            500: '#db5874',
+                            600: '#c33958',
+                            700: '#a32a46',
+                            800: '#88263d',
+                            900: '#742437',
+                        },
+                        cream: {
+                            50: '#fcfbf8',
+                            100: '#f9f6f0',
+                            200: '#f2ece1',
+                            300: '#e6dcc9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(155deg, #e7efe9 0%, #efe6de 48%, #f3e2e6 100%);
+            background-attachment: fixed;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 28px -4px rgba(29, 59, 46, 0.09), 0 2px 6px -1px rgba(29, 59, 46, 0.05);
+        }
+        .card-sage {
+            background: linear-gradient(145deg, #dcebe2 0%, #cfe3d7 100%);
+            border-color: #b1cfbe;
+        }
+        .card-blush {
+            background: linear-gradient(145deg, #f7dfe5 0%, #f1cfd8 100%);
+            border-color: #e4b2c0;
+        }
+        .card-sand {
+            background: linear-gradient(145deg, #f3e8d8 0%, #eadac3 100%);
+            border-color: #d8c1a0;
+        }
+        .tab-active {
+            background-color: #295843;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(41, 88, 67, 0.3);
+        }
+        .tab-inactive {
+            color: #2d473b;
+            background-color: transparent;
+        }
+        .tab-inactive:hover {
+            background-color: #c7dfd1;
+            color: #1d3b2e;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.28s ease-in-out;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .animate-float-slow {
+            animation: floatSlow 4.2s ease-in-out infinite;
+        }
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%); }
+            100% { transform: translateX(220%); }
+        }
+        .progress-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            animation: shimmerSweep 2.6s ease-in-out infinite;
+        }
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes modalPopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.94) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .modal-pop {
+            animation: modalPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes heartbeatGentle {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.16); }
+            45% { transform: scale(0.98); }
+            65% { transform: scale(1.1); }
+        }
+        .animate-heartbeat {
+            display: inline-block;
+            animation: heartbeatGentle 2.4s ease-in-out infinite;
+        }
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(var(--tx, 0px), var(--ty, 140px), 0) rotate(360deg) scale(0.6);
+            }
+        }
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .card-hover-lift {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .card-hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px -6px rgba(29, 59, 46, 0.12), 0 4px 10px -2px rgba(29, 59, 46, 0.06);
+        }
+        .btn-press {
+            transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .btn-press:active {
+            transform: scale(0.96);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5dfd0;
+            border-radius: 9999px;
+        }
+    </style>
+
+    <!-- Daftarkan handler awal sebelum inisialisasi jaringan -->
+    <script>
+        window.openSyncModal = function() {
+            const modal = document.getElementById('modal-invite');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+
+        window.closeSyncModal = function() {
+            const modal = document.getElementById('modal-invite');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-sage-900">
+
+    <!-- Top Navigation & Couple Vault Header -->
+    <header class="sticky top-0 z-40 bg-[#d7e7dd]/95 backdrop-blur-md border-b border-sage-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                
+                <!-- Brand & Couple Profile -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sage-600 to-sage-800 flex items-center justify-center text-white shadow-md animate-float-slow">
+                            <i class="fa-solid fa-piggy-bank text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-serif-title font-bold text-xl text-sage-900 tracking-tight">CelenganNikah</span>
+
+                                <!-- Live Sync Status Pill -->
+                                <span id="sync-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                    <span id="sync-status-text">Menghubungkan...</span>
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-gray-500 mt-1 flex-wrap">
+                                <span id="header-couple-names" class="font-bold text-gray-800">Fajri & Maryam</span>
+                                <span class="text-gray-300">•</span>
+                                <button type="button" onclick="window.openEditTargetModal()" class="font-medium hover:text-sage-800 transition inline-flex items-center gap-1 cursor-pointer" title="Klik untuk mengubah tanggal atau target">
+                                    <i class="fa-regular fa-calendar text-sage-600"></i>
+                                    <span id="header-wedding-date-text">28 Mei 2027</span>
+                                </button>
+                                <span id="header-countdown-badge" class="font-bold text-sage-800 bg-sage-100/90 border border-sage-200/70 px-2.5 py-0.5 rounded-full text-[11px]">H-548 Hari</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Role Switcher + PIN, Hubungkan Perangkat, Reset -->
+                <div class="flex items-center flex-wrap gap-2 relative z-30">
+                    <!-- Role Switcher with Credential Protection -->
+                    <div class="flex items-center bg-sage-200/80 p-1 rounded-xl border border-sage-300">
+                        <button type="button" id="btn-role-admin" onclick="window.requestRoleSwitch('admin')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-sage-800 hover:text-sage-950 cursor-pointer">
+                            <i id="icon-role-admin" class="fa-solid fa-lock text-[11px]"></i> Admin
+                        </button>
+                        <button type="button" id="btn-role-viewer" onclick="window.setRole('viewer')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sage-700 text-white shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-eye text-[11px]"></i> Viewer
+                        </button>
+                    </div>
+
+                    <!-- Change PIN Button (Visible only when logged in as Admin) -->
+                    <button type="button" id="btn-change-pin" onclick="window.openChangePinModal()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition flex items-center gap-1.5 cursor-pointer" title="Ubah PIN Credential Admin">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Ganti PIN</span>
+                    </button>
+
+                    <!-- Hubungkan Perangkat / Kode Celengan Bersama -->
+                    <button type="button" id="btn-connect-device" onclick="window.openSyncModal()" class="btn-press relative z-30 cursor-pointer px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-700 text-white shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-link"></i>
+                        <span>Hubungkan Perangkat</span>
+                    </button>
+
+                    <!-- Reset Demo Data -->
+                    <button type="button" id="btn-reset-demo" onclick="window.openResetModal()" class="admin-only px-3 py-2 rounded-xl text-xs font-semibold bg-blush-100 hover:bg-blush-200 text-blush-800 border border-blush-200 transition cursor-pointer" title="Reset Data Demo">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Viewer Mode Banner -->
+            <div id="viewer-banner" class="mt-2.5 px-3.5 py-2 rounded-xl bg-amber-100/90 border border-amber-300 text-amber-900 text-xs flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-700"></i>
+                    <span><strong>Mode Viewer (Terkunci):</strong> Anda hanya dapat memantau progres tabungan & anggaran. Masuk sebagai <strong>Admin</strong> dengan PIN untuk menambah setoran atau mengubah target.</span>
+                </div>
+                <button type="button" onclick="window.requestRoleSwitch('admin')" class="text-xs font-bold underline text-amber-950 hover:text-sage-900 cursor-pointer">
+                    Masuk Admin <i class="fa-solid fa-arrow-right ml-0.5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- HERO: JOINT SAVINGS VAULT & MILESTONE PROGRESS -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-fade-up">
+            
+            <!-- Main Joint Vault Card (8 Cols) -->
+            <div class="lg:col-span-8 bg-sage-50/90 rounded-3xl p-6 sm:p-7 border border-sage-200/90 card-shadow relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-sage-200/45 pointer-events-none animate-float-slow"></div>
+                <div class="absolute right-24 -bottom-16 w-40 h-40 rounded-full bg-blush-100/75 pointer-events-none animate-float-slow" style="animation-delay: 1.5s;"></div>
+
+                <div class="relative z-10">
+                    <!-- Top Balance Overview -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-900 bg-sage-200/90 border border-sage-300 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-vault"></i> Brankas Celengan Bersama
+                            </span>
+                            <h1 class="text-3xl sm:text-4xl font-extrabold text-sage-950 mt-3 tracking-tight" id="vault-available-balance">
+                                Rp 42.500.000
+                            </h1>
+                            <p class="text-xs sm:text-sm text-sage-800 mt-1">
+                                Saldo siap pakai (Masuk <span id="vault-total-saved" class="font-bold text-sage-950">Rp 52.500.000</span> − Vendor <span id="vault-total-spent" class="font-bold text-blush-700">Rp 10.000.000</span>)
+                            </p>
+                        </div>
+
+                        <button type="button" onclick="window.openEditTargetModal()" class="admin-only self-start sm:self-center btn-press px-3.5 py-2 rounded-2xl bg-[#e6dfd1] hover:bg-[#ddd3bf] text-stone-900 border border-[#cbbda3] text-xs font-bold shadow-sm transition inline-flex items-center gap-2 cursor-pointer" title="Atur Target Dana & Tanggal Pernikahan">
+                            <i class="fa-solid fa-sliders text-sage-800"></i>
+                            <span>Atur Target & Tanggal</span>
+                        </button>
+                    </div>
+
+                    <!-- Highlighted Target & Date Info Grid (Balanced 2-Card Strip) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+                        <!-- Card 1: Target Total Dana Nikah -->
+                        <div class="card-sand rounded-2xl p-4 border flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-amber-200/85 text-amber-900 border border-amber-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-bullseye text-base"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-bold uppercase tracking-wide text-stone-600">Target Total Dana Nikah</div>
+                                    <div class="text-base sm:text-lg font-extrabold text-stone-950 truncate" id="vault-target-total">Rp 120.000.000</div>
+                                    <div class="text-[11px] font-bold text-blush-700 truncate" id="vault-remaining-needed">Kurang Rp 67.500.000 lagi</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="window.openEditTargetModal()" class="admin-only w-8 h-8 rounded-xl bg-[#e3d2b8] hover:bg-sage-200 text-stone-800 hover:text-sage-950 flex items-center justify-center shrink-0 transition cursor-pointer" title="Ubah Target Dana">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        </div>
+
+                        <!-- Card 2: Target Tanggal Pernikahan -->
+                        <div class="card-blush rounded-2xl p-4 border flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-blush-200/85 text-blush-800 border border-blush-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-calendar-heart fa-calendar-days text-base"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-bold uppercase tracking-wide text-blush-900/80">Target Tanggal Hari-H</div>
+                                    <div class="text-base sm:text-lg font-extrabold text-blush-950 truncate" id="vault-wedding-date-display">28 Mei 2027</div>
+                                    <div class="text-[11px] font-bold text-sage-800 truncate" id="vault-countdown-sub">Hitung mundur H-548 Hari</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="window.openEditTargetModal()" class="admin-only w-8 h-8 rounded-xl bg-blush-200/85 hover:bg-blush-300 text-blush-900 flex items-center justify-center shrink-0 transition cursor-pointer" title="Ubah Tanggal Pernikahan">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Progress Bar with 4 Wedding Milestones -->
+                    <div class="mt-5">
+                        <div class="flex items-center justify-between text-xs font-bold mb-2">
+                            <span class="text-sage-900">Progres Akumulasi Tabungan (<span id="vault-progress-pct">43.8%</span>)</span>
+                            <span class="text-sage-800" id="vault-next-milestone-label">Milestone berikutnya: 50% (Katering & Dekor)</span>
+                        </div>
+                        <div class="w-full h-4 bg-cream-200 rounded-full overflow-hidden p-0.5 border border-sage-200/60 relative">
+                            <div id="vault-progress-bar" class="progress-shimmer h-full rounded-full bg-gradient-to-r from-sage-500 via-sage-600 to-blush-500 transition-all duration-700" style="width: 43.8%"></div>
+                        </div>
+
+                        <!-- 4 Milestone Badges -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3" id="vault-milestones-grid"></div>
+                    </div>
+
+                    <!-- Auto Monthly Saving Recommendation -->
+                    <div class="mt-5 p-4 rounded-2xl bg-sage-100/90 border border-sage-300/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-sage-200 text-sage-800 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-calendar-check text-base"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-sage-800">Rekomendasi Nabung Otomatis Menuju Hari-H (<span id="vault-months-left">18</span> Bulan Lagi)</div>
+                                <div class="text-sm font-bold text-sage-950">
+                                    <span id="vault-monthly-rec" class="text-sage-800 font-extrabold">Rp 3.750.000</span> / bulan 
+                                    <span class="text-xs font-normal text-sage-800">atau sekitar <strong id="vault-weekly-rec" class="text-sage-950">Rp 865.000</strong> / minggu</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="window.switchTab('savings')" class="btn-press admin-only px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-circle-plus"></i> Setor Nabung Sekarang
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contributor Split Card (4 Cols) -->
+            <div class="lg:col-span-4 card-blush rounded-3xl p-6 border card-shadow flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-blush-950 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-people-arrows text-blush-600"></i> Kontribusi Sumber Dana
+                        </h2>
+                        <span class="text-[11px] font-semibold text-blush-800">Akumulasi Masuk</span>
+                    </div>
+                    <p class="text-xs text-blush-900/80 mt-1">Transparansi porsi setoran celengan dari masing-masing pihak.</p>
+
+                    <div class="mt-4 space-y-3.5" id="contributor-breakdown-list">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Sync Info Box -->
+                <div class="mt-5 p-3.5 rounded-2xl bg-blush-200/75 border border-blush-300 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-blush-900">Kode Ruang Celengan</div>
+                        <div class="text-xs font-mono font-bold text-blush-950 truncate" id="card-room-code">FAJRI-MARYAM</div>
+                    </div>
+                    <button type="button" onclick="window.openSyncModal()" class="relative z-20 cursor-pointer px-3 py-1.5 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold shrink-0 transition">
+                        Kelola
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="bg-[#d6e6dc] p-1.5 rounded-2xl border border-sage-300 card-shadow flex items-center gap-1.5 overflow-x-auto">
+            <button type="button" onclick="window.switchTab('savings')" id="nav-savings" class="tab-active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-piggy-bank"></i> Celengan & Setoran
+            </button>
+            <button type="button" onclick="window.switchTab('budget')" id="nav-budget" class="tab-inactive px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-calculator"></i> Rencana Anggaran & Kalkulator
+            </button>
+            <button type="button" onclick="window.switchTab('vendors')" id="nav-vendors" class="tab-inactive px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-store"></i> Jadwal Vendor & Bayar
+                <span id="nav-vendor-alert-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-blush-500 text-white">!</span>
+            </button>
+            <button type="button" onclick="window.switchTab('analytics')" id="nav-analytics" class="tab-inactive px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-chart-line"></i> Analitik & Simulator Nabung
+            </button>
+        </nav>
+
+        <!-- TAB 1: CELENGAN & SETORAN (JOINT SAVINGS & POCKETS) -->
+        <section id="tab-savings" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Quick Deposit Form (5 Cols) -->
+                <div class="lg:col-span-5 card-sand rounded-3xl p-6 border card-shadow admin-only">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-9 h-9 rounded-xl bg-amber-200/80 text-amber-900 border border-amber-300 flex items-center justify-center">
+                            <i class="fa-solid fa-coins"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-base">Catat Setoran Celengan</h3>
+                            <p class="text-xs text-stone-600">Tambah saldo tabungan bersama & alokasikan ke pos nikah</p>
+                        </div>
+                    </div>
+
+                    <form id="form-deposit" onsubmit="window.handleAddDeposit(event)" class="space-y-4">
+                        <!-- Quick Amount Buttons -->
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1.5">Pilih Nominal Cepat</label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button type="button" onclick="window.setQuickDeposit(500000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">+500rb</button>
+                                <button type="button" onclick="window.setQuickDeposit(1000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">+1 Jt</button>
+                                <button type="button" onclick="window.setQuickDeposit(2500000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">+2,5 Jt</button>
+                                <button type="button" onclick="window.setQuickDeposit(5000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">+5 Jt</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Nominal Setoran (Rp)</label>
+                            <input type="number" id="deposit-amount" required min="10000" step="10000" placeholder="Contoh: 2000000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1.5">Siapa yang Menabung?</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="deposit-contributor" value="Mempelai Pria" checked class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-stone-800 text-center text-xs font-semibold peer-checked:bg-sage-700 peer-checked:text-white peer-checked:border-sage-700 transition">
+                                        <i class="fa-solid fa-user-tie block mb-1"></i> Pria
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="deposit-contributor" value="Mempelai Wanita" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-stone-800 text-center text-xs font-semibold peer-checked:bg-blush-600 peer-checked:text-white peer-checked:border-blush-600 transition">
+                                        <i class="fa-solid fa-person-dress block mb-1"></i> Wanita
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="deposit-contributor" value="Orang Tua / Keluarga" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-stone-800 text-center text-xs font-semibold peer-checked:bg-amber-700 peer-checked:text-white peer-checked:border-amber-700 transition">
+                                        <i class="fa-solid fa-people-roof block mb-1"></i> Keluarga
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-stone-800 mb-1">Kantong Tujuan</label>
+                                <select id="deposit-pocket" class="w-full px-3 py-2.5 rounded-xl border border-[#cbb799] text-xs font-semibold bg-[#fbf6ee] text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-stone-800 mb-1">Tanggal Setor</label>
+                                <input type="date" id="deposit-date" required class="w-full px-3 py-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-xs font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-stone-800 mb-1">Catatan (Opsional)</label>
+                            <input type="text" id="deposit-note" placeholder="Misal: Tabungan gaji bulan ini / Bonus" class="w-full px-3.5 py-2 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-sage-700 hover:bg-sage-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-piggy-bank"></i> Simpan ke Celengan Bersama
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Savings Pockets Grid (7 Cols or 12 Cols in Viewer Mode) -->
+                <div id="pockets-container-col" class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-sage-950 text-base">Kantong Tabungan (Savings Pockets)</h3>
+                            <p class="text-xs text-stone-600">Kesiapan dana terkumpul dibanding target masing-masing pos pernikahan</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="savings-pockets-grid">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction / Mutasi History -->
+            <div class="card-sage rounded-3xl p-6 border card-shadow">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="font-bold text-sage-950 text-base">Riwayat Mutasi Celengan</h3>
+                        <p class="text-xs text-sage-800">Catatan seluruh setoran tabungan masuk (+) dan penarikan bayar vendor (−)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="filter-tx-type" onchange="window.renderTransactions()" class="px-3 py-2 rounded-xl border border-sage-300 text-xs font-semibold bg-sage-100 text-sage-950">
+                            <option value="all">Semua Mutasi</option>
+                            <option value="deposit">Setoran Masuk (+)</option>
+                            <option value="expense">Bayar Vendor (−)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-sage-300/80 bg-[#e6f0ea]">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-sage-300 bg-sage-200/70 text-[11px] font-bold uppercase text-sage-800">
+                                <th class="py-3 px-3">Tanggal</th>
+                                <th class="py-3 px-3">Keterangan & Kantong</th>
+                                <th class="py-3 px-3">Pihak / Sumber</th>
+                                <th class="py-3 px-3 text-right">Nominal</th>
+                                <th class="py-3 px-3 text-center admin-only">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-table-body" class="divide-y divide-sage-200 text-xs">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: RENCANA ANGGARAN & KALKULATOR OTOMATIS -->
+        <section id="tab-budget" class="hidden space-y-6">
+            <div class="card-sage rounded-3xl p-6 border card-shadow">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-sage-300">
+                    <div>
+                        <h3 class="font-bold text-sage-950 text-lg">Kalkulator Pembagian Target Tabungan Otomatis</h3>
+                        <p class="text-xs text-sage-800 mt-0.5">Atur total target dana pernikahan & jumlah tamu untuk menghitung porsi ideal tiap kantong</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="bg-[#e6dfd1] px-3.5 py-2 rounded-xl border border-[#cbbda3] flex items-center gap-3">
+                            <div>
+                                <div class="text-[11px] text-stone-600 font-semibold">Total Target Anggaran</div>
+                                <div class="text-sm font-extrabold text-sage-950" id="budget-tab-total-display">Rp 120.000.000</div>
+                            </div>
+                            <button type="button" onclick="window.openEditTargetModal()" class="admin-only px-2.5 py-1.5 rounded-lg bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-pen mr-1"></i> Ubah Target Total
+                            </button>
+                        </div>
+                        <button type="button" onclick="window.applyStandardAllocation()" class="admin-only px-4 py-2.5 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-sliders mr-1.5"></i> Terapkan Rasio Standar (40/15/15/10/10/5/5)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table of Pockets Target & Readiness -->
+                <div class="overflow-x-auto mt-4 rounded-2xl border border-sage-300/80 bg-[#e6f0ea]">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-sage-300 bg-sage-200/70 text-[11px] font-bold uppercase text-sage-800">
+                                <th class="py-3 px-3">Pos / Kantong Nikah</th>
+                                <th class="py-3 px-3 text-center">Porsi (%)</th>
+                                <th class="py-3 px-3 text-right">Target Dana (Rp)</th>
+                                <th class="py-3 px-3 text-right">Terkumpul di Kantong</th>
+                                <th class="py-3 px-3 text-right">Kekurangan</th>
+                                <th class="py-3 px-3 text-center">Kesiapan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="budget-allocation-tbody" class="divide-y divide-sage-200 text-xs">
+                            <!-- Rendered dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: JADWAL VENDOR & BAYAR DARI TABUNGAN -->
+        <section id="tab-vendors" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-bold text-sage-950 text-lg">Daftar Vendor & Jadwal Pembayaran</h3>
+                    <p class="text-xs text-stone-700">Gunakan tombol <strong>"Bayar dari Tabungan"</strong> untuk memotong saldo celengan secara otomatis saat DP atau pelunasan</p>
+                </div>
+                <button type="button" onclick="window.openAddVendorModal()" class="admin-only px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm transition flex items-center gap-2 self-start cursor-pointer">
+                    <i class="fa-solid fa-plus"></i> Tambah Vendor Baru
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="vendors-grid">
+                <!-- Rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- TAB 4: ANALITIK & SIMULATOR NABUNG BULANAN -->
+        <section id="tab-analytics" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Monthly Growth Chart (7 Cols) -->
+                <div class="lg:col-span-7 card-sage rounded-3xl p-6 border card-shadow">
+                    <h3 class="font-bold text-sage-950 text-base">Tren Pertumbuhan Celengan Bulanan</h3>
+                    <p class="text-xs text-sage-800 mb-4">Akumulasi dana terkumpul dari waktu ke waktu</p>
+                    <div class="h-64 bg-[#e7f1eb] p-3 rounded-2xl border border-sage-300/70">
+                        <canvas id="savingsGrowthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Allocation Donut Chart (5 Cols) -->
+                <div class="lg:col-span-5 card-blush rounded-3xl p-6 border card-shadow">
+                    <h3 class="font-bold text-blush-950 text-base">Distribusi Target Anggaran</h3>
+                    <p class="text-xs text-blush-900/80 mb-4">Proporsi target setiap kantong persiapan nikah</p>
+                    <div class="h-64 flex items-center justify-center bg-[#f9e7ec] p-3 rounded-2xl border border-blush-300/70">
+                        <canvas id="allocationDonutChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Couple Savings Simulator -->
+            <div class="card-sand rounded-3xl p-6 border card-shadow">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-blush-800 bg-blush-200 px-2.5 py-1 rounded-full">Simulator Target</span>
+                        <h3 class="font-bold text-stone-900 text-lg mt-1.5">Simulasi Kemampuan Nabung Bulanan Pasangan</h3>
+                        <p class="text-xs text-stone-600">Geser slider setoran bulanan Pria & Wanita untuk melihat kapan target anggaran tercapai</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                    <div class="space-y-4 md:col-span-2">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-sage-900"><i class="fa-solid fa-user-tie mr-1"></i> Nabung Bulanan Mempelai Pria</span>
+                                <span id="sim-groom-val" class="text-sage-800">Rp 2.500.000 / bln</span>
+                            </div>
+                            <input type="range" id="sim-groom-slider" min="500000" max="15000000" step="250000" value="2500000" oninput="window.updateSavingsSimulator()" class="w-full accent-sage-700 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-blush-800"><i class="fa-solid fa-person-dress mr-1"></i> Nabung Bulanan Mempelai Wanita</span>
+                                <span id="sim-bride-val" class="text-blush-700">Rp 2.000.000 / bln</span>
+                            </div>
+                            <input type="range" id="sim-bride-slider" min="500000" max="15000000" step="250000" value="2000000" oninput="window.updateSavingsSimulator()" class="w-full accent-blush-600 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="bg-[#e3d2b8] rounded-2xl p-5 border border-[#c8b18e] text-center space-y-2">
+                        <div class="text-xs font-semibold text-stone-800">Total Setoran Gabungan</div>
+                        <div class="text-2xl font-extrabold text-stone-950" id="sim-total-monthly">Rp 4.500.000 / bln</div>
+                        <div class="pt-2 border-t border-[#c8b18e] text-xs text-stone-700">
+                            Estimasi target lunas dalam:
+                            <div class="text-lg font-extrabold text-blush-700 mt-0.5" id="sim-months-result">15 Bulan</div>
+                            <div class="text-[11px] font-semibold mt-1" id="sim-status-badge">Tercapai sebelum Hari-H!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#d7e7dd] border-t border-sage-300 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sage-900">
+            <div><strong>CelenganNikah (WedSave) v1.3</strong> — Perencana Tabungan & Anggaran Pernikahan Pasangan</div>
+            <div id="footer-storage-note">Sinkronisasi real-time antar perangkat & backup lokal otomatis</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: UBAH TARGET TOTAL ANGGARAN & TANGGAL PERNIKAHAN                -->
+    <!-- ===================================================================== -->
+    <div id="modal-edit-target" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-pop bg-cream-50 rounded-3xl max-w-md w-full p-6 border border-sage-200 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-200/80 text-amber-900 flex items-center justify-center">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-base">Atur Target Anggaran & Tanggal</h3>
+                        <p class="text-[11px] text-stone-600">Sesuaikan target dana dan rencana tanggal pernikahan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeEditTargetModal()" class="w-8 h-8 rounded-full hover:bg-amber-200/60 flex items-center justify-center text-stone-700 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="window.handleSaveTargetTotal(event)" class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-stone-800 mb-1">Target Tanggal Pernikahan (Hari-H)</label>
+                    <input type="date" id="input-new-wedding-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-sm font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <p class="text-[11px] text-stone-600 mt-1">
+                        <i class="fa-regular fa-clock mr-1 text-sage-700"></i> Mengubah tanggal akan otomatis menghitung ulang hitung mundur hari dan saran setoran bulanan.
+                    </p>
+                </div>
+
+                <div class="pt-2 border-t border-stone-200/80">
+                    <label class="block text-xs font-bold text-stone-800 mb-1.5">Pilihan Cepat Nominal Target Anggaran</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" onclick="window.setQuickTargetInput(80000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 80 Jt</button>
+                        <button type="button" onclick="window.setQuickTargetInput(100000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 100 Jt</button>
+                        <button type="button" onclick="window.setQuickTargetInput(150000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 150 Jt</button>
+                        <button type="button" onclick="window.setQuickTargetInput(250000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 250 Jt</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-800 mb-1">Nominal Target Total Baru (Rp)</label>
+                    <input type="number" id="input-new-target-total" required min="1000000" step="500000" placeholder="Contoh: 150000000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-sm font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#fbf6ee] border border-[#cbb799] cursor-pointer">
+                    <input type="checkbox" id="checkbox-recalc-pockets" checked class="mt-0.5 rounded accent-sage-700">
+                    <div class="text-xs">
+                        <div class="font-bold text-stone-900">Hitung Ulang Otomatis Semua Kantong (Proporsional)</div>
+                        <div class="text-stone-600 mt-0.5">Membagi target baru secara proporsional ke seluruh 7 kantong tabungan sesuai rasio masing-masing.</div>
+                    </div>
+                </label>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="window.closeEditTargetModal()" class="px-4 py-2.5 rounded-xl bg-[#e7d8c1] hover:bg-[#dcc8aa] text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: VERIFIKASI CREDENTIAL (PIN ADMIN)                              -->
+    <!-- ===================================================================== -->
+    <div id="modal-admin-pin" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div id="modal-admin-pin-card" class="modal-pop bg-cream-50 rounded-3xl max-w-sm w-full p-6 border border-sage-200 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-stone-900 text-base">Verifikasi Credential Admin</h3>
+                        <p class="text-[11px] text-stone-600">Masukkan PIN Admin pasangan untuk membuka akses edit</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeAdminPinModal()" class="w-8 h-8 rounded-full hover:bg-amber-200/60 flex items-center justify-center text-stone-700 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="window.handleVerifyAdminPin(event)" class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-stone-800 mb-1">PIN Keamanan Admin</label>
+                    <div class="relative">
+                        <input type="password" id="input-admin-pin" required maxlength="12" inputmode="numeric" placeholder="Masukkan PIN (Default: 123456)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-sm font-mono tracking-widest font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                        <button type="button" onclick="window.togglePinVisibility('input-admin-pin', 'icon-toggle-admin-pin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800 cursor-pointer">
+                            <i id="icon-toggle-admin-pin" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <p id="admin-pin-error" class="hidden text-xs font-semibold text-blush-700 mt-1.5">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> PIN Admin salah. Silakan coba lagi.
+                    </p>
+                    <p class="text-[11px] text-stone-600 mt-1.5">
+                        <i class="fa-solid fa-circle-info mr-1"></i> PIN demo bawaan adalah <code class="font-mono font-bold text-stone-900 bg-[#e7d8c1] px-1.5 py-0.5 rounded">123456</code>. Anda dapat menggantinya setelah masuk.
+                    </p>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="window.closeAdminPinModal()" class="px-4 py-2 rounded-xl bg-[#e7d8c1] hover:bg-[#dcc8aa] text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-unlock-keyhole mr-1"></i> Buka Akses Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: GANTI PIN CREDENTIAL ADMIN                                     -->
+    <!-- ===================================================================== -->
+    <div id="modal-change-pin" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-pop bg-cream-50 rounded-3xl max-w-sm w-full p-6 border border-sage-200 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sage-200 text-sage-800 flex items-center justify-center">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sage-950 text-base">Ubah PIN Credential Admin</h3>
+                        <p class="text-[11px] text-sage-800">PIN baru akan tersinkronisasi untuk ruang celengan ini</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeChangePinModal()" class="w-8 h-8 rounded-full hover:bg-sage-200 flex items-center justify-center text-sage-800 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="window.handleChangeAdminPin(event)" class="mt-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-sage-900 mb-1">PIN Admin Saat Ini</label>
+                    <input type="password" id="input-old-pin" required maxlength="12" inputmode="numeric" placeholder="Masukkan PIN lama" class="w-full px-3.5 py-2 rounded-xl bg-[#e7f1eb] border border-sage-300 text-sm font-mono text-sage-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-sage-900 mb-1">PIN Baru (4–12 digit angka)</label>
+                    <input type="password" id="input-new-pin" required minlength="4" maxlength="12" inputmode="numeric" placeholder="Contoh: 280527" class="w-full px-3.5 py-2 rounded-xl bg-[#e7f1eb] border border-sage-300 text-sm font-mono text-sage-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-sage-900 mb-1">Konfirmasi PIN Baru</label>
+                    <input type="password" id="input-confirm-pin" required minlength="4" maxlength="12" inputmode="numeric" placeholder="Ulangi PIN baru" class="w-full px-3.5 py-2 rounded-xl bg-[#e7f1eb] border border-sage-300 text-sm font-mono text-sage-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                </div>
+                <p id="change-pin-error" class="hidden text-xs font-semibold text-blush-700"></p>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="window.closeChangePinModal()" class="px-4 py-2 rounded-xl bg-sage-200 hover:bg-sage-300 text-sage-900 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">Simpan PIN Baru</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: TAMBAH VENDOR BARU                                             -->
+    <!-- ===================================================================== -->
+    <div id="modal-vendor" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-pop bg-cream-50 rounded-3xl max-w-md w-full p-6 border border-sage-200 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
+                <h3 class="font-bold text-blush-950 text-base">Tambah Vendor & Tagihan</h3>
+                <button type="button" onclick="window.closeAddVendorModal()" class="w-8 h-8 rounded-full hover:bg-blush-200 flex items-center justify-center text-blush-900 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="window.handleAddVendor(event)" class="mt-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-blush-950 mb-1">Nama Vendor / Layanan</label>
+                    <input type="text" id="vendor-name" required placeholder="Misal: Gedung Serbaguna Melati" class="w-full px-3.5 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs text-blush-950">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-blush-950 mb-1">Kantong Anggaran</label>
+                        <select id="vendor-pocket" class="w-full px-3 py-2 rounded-xl border border-blush-300 text-xs bg-[#fbe9ee] text-blush-950"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-blush-950 mb-1">Jatuh Tempo</label>
+                        <input type="date" id="vendor-due-date" required class="w-full px-3 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs text-blush-950">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-blush-950 mb-1">Total Kontrak (Rp)</label>
+                        <input type="number" id="vendor-total" required min="100000" step="50000" placeholder="15000000" class="w-full px-3 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs font-bold text-blush-950">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-blush-950 mb-1">Sudah Dibayar / DP (Rp)</label>
+                        <input type="number" id="vendor-paid" required min="0" step="50000" value="0" class="w-full px-3 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs font-bold text-blush-950">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-blush-950 mb-1">No. WhatsApp Vendor (Opsional)</label>
+                    <input type="text" id="vendor-phone" placeholder="6281234567890" class="w-full px-3.5 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs text-blush-950">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="window.closeAddVendorModal()" class="px-4 py-2 rounded-xl bg-blush-200 text-blush-950 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold cursor-pointer">Simpan Vendor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: KONFIRMASI RESET DEMO                                          -->
+    <!-- ===================================================================== -->
+    <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-pop bg-cream-50 rounded-3xl max-w-sm w-full p-6 border border-sage-200 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-blush-100 text-blush-600 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+            </div>
+            <h3 class="font-bold text-blush-950 text-base">Reset ke Data Awal?</h3>
+            <p class="text-xs text-blush-900/80 mt-1">Seluruh transaksi dan perubahan pada kode ruang celengan ini akan dikembalikan ke data simulasi awal (PIN default: 123456).</p>
+            <div class="flex items-center justify-center gap-2 mt-5">
+                <button type="button" onclick="window.closeResetModal()" class="px-4 py-2 rounded-xl bg-blush-200 text-blush-950 text-xs font-bold cursor-pointer">Batal</button>
+                <button type="button" onclick="window.confirmResetData()" class="px-4 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold cursor-pointer">Ya, Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC & REAL-TIME SYNC                                    -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        const STORAGE_ROOM_KEY = 'celengannikah_active_room_v1';
+        const STORAGE_DATA_PREFIX = 'celengannikah_vault_data_';
+        const STORAGE_ADMIN_AUTH_PREFIX = 'celengannikah_admin_unlocked_';
+        const DEFAULT_ROOM_CODE = 'FAJRI-MARYAM';
+        const DEFAULT_ADMIN_PIN = '123456';
+
+        let currentRoomCode = (localStorage.getItem(STORAGE_ROOM_KEY) || DEFAULT_ROOM_CODE).toUpperCase();
+        let isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode) === 'true';
+        let currentRole = isAdminAuthenticated ? 'admin' : 'viewer';
+        let growthChartInstance = null;
+        let donutChartInstance = null;
+        let cloudSyncTimer = null;
+        let lastCloudHash = '';
+
+        const DEFAULT_POCKET_PERCENTAGES = {
+            catering: 40,
+            venue: 15,
+            decor: 15,
+            attire: 10,
+            photo: 10,
+            mahar: 5,
+            emergency: 5
+        };
+
+        function getInitialDemoData() {
+            const today = new Date();
+            const in3Days = new Date(today.getTime() + 3 * 86400000).toISOString().split('T')[0];
+            const in25Days = new Date(today.getTime() + 25 * 86400000).toISOString().split('T')[0];
+            const in60Days = new Date(today.getTime() + 60 * 86400000).toISOString().split('T')[0];
+
+            return {
+                updatedAt: Date.now(),
+                profile: {
+                    coupleNames: 'FAJRI-MARYAM',
+                    adminPin: DEFAULT_ADMIN_PIN
+                },
+                pockets: [
+                    { id: 'catering', name: 'Katering & Konsumsi', icon: 'fa-utensils', color: 'sage', target: 48000000 },
+                    { id: 'venue', name: 'Venue & Gedung', icon: 'fa-building-columns', color: 'blush', target: 18000000 },
+                    { id: 'decor', name: 'Dekorasi Pelaminan', icon: 'fa-fan', color: 'sage', target: 18000000 },
+                    { id: 'attire', name: 'Busana & MUA', icon: 'fa-ring', color: 'blush', target: 12000000 },
+                    { id: 'photo', name: 'Dokumentasi Foto/Video', icon: 'fa-camera-retro', color: 'sage', target: 12000000 },
+                    { id: 'mahar', name: 'Mahar, Cincin & Seserahan', icon: 'fa-gem', color: 'blush', target: 6000000 },
+                    { id: 'emergency', name: 'Dana Darurat & Lainnya', icon: 'fa-shield-heart', color: 'amber', target: 6000000 }
+                ],
+                transactions: [
+                    { id: 'tx-1', type: 'deposit', date: '2026-08-15', amount: 15000000, contributor: 'Mempelai Pria', pocketId: 'venue', note: 'Tabungan awal DP Gedung' },
+                    { id: 'tx-2', type: 'deposit', date: '2026-09-02', amount: 12500000, contributor: 'Mempelai Wanita', pocketId: 'catering', note: 'Setoran tabungan bersama' },
+                    { id: 'tx-3', type: 'deposit', date: '2026-10-05', amount: 15000000, contributor: 'Orang Tua / Keluarga', pocketId: 'catering', note: 'Bantuan dana katering keluarga' },
+                    { id: 'tx-4', type: 'deposit', date: '2026-11-01', amount: 10000000, contributor: 'Mempelai Pria', pocketId: 'decor', note: 'Setoran rutin bulanan' },
+                    { id: 'tx-5', type: 'expense', date: '2026-11-10', amount: 10000000, contributor: 'Bayar Vendor', pocketId: 'venue', note: 'Pembayaran DP Gedung Graha Kencana' }
+                ],
+                vendors: [
+                    { id: 'v-1', name: 'Graha Kencana Ballroom', pocketId: 'venue', total: 18000000, paid: 10000000, dueDate: in3Days, phone: '6281234567890' },
+                    { id: 'v-2', name: 'Rasa Nusantara Catering', pocketId: 'catering', total: 45000000, paid: 0, dueDate: in25Days, phone: '6281298765432' },
+                    { id: 'v-3', name: 'Lumina Wedding Photo', pocketId: 'photo', total: 11000000, paid: 0, dueDate: in60Days, phone: '6281355566677' }
+                ]
+            };
+        }
+
+        function loadLocalState(roomCode) {
+            try {
+                const raw = localStorage.getItem(STORAGE_DATA_PREFIX + roomCode);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.profile && Array.isArray(parsed.pockets)) {
+                        if (!parsed.profile.adminPin) {
+                            parsed.profile.adminPin = DEFAULT_ADMIN_PIN;
+                        }
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('Fallback ke data demo lokal:', e);
+            }
+            const fresh = getInitialDemoData();
+            saveLocalState(roomCode, fresh);
+            return fresh;
+        }
+
+        function saveLocalState(roomCode, data) {
+            try {
+                localStorage.setItem(STORAGE_DATA_PREFIX + roomCode, JSON.stringify(data));
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
+        }
+
+        let appState = loadLocalState(currentRoomCode);
+
+        function updateSyncStatusUI(mode, label) {
+            const pill = document.getElementById('sync-status-pill');
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            if (!pill || !dot || !text) return;
+
+            text.textContent = label;
+            if (mode === 'online') {
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-800 border border-sage-200';
+                dot.className = 'w-2 h-2 rounded-full bg-sage-500';
+            } else {
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+            }
+        }
+
+        async function pushStateToCloud() {
+            const endpoint = `https://kvdb.io/A9x7P2mQ8wL4nR6tY1vB/${encodeURIComponent(currentRoomCode)}`;
+            try {
+                const payload = JSON.stringify(appState);
+                lastCloudHash = payload;
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    body: payload
+                });
+                if (res.ok) {
+                    updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
+                } else {
+                    updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+                }
+            } catch (err) {
+                updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+            }
+        }
+
+        async function pullStateFromCloud() {
+            const endpoint = `https://kvdb.io/A9x7P2mQ8wL4nR6tY1vB/${encodeURIComponent(currentRoomCode)}`;
+            try {
+                const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+                if (res.ok) {
+                    const text = await res.text();
+                    if (text && text !== lastCloudHash) {
+                        const remoteData = JSON.parse(text);
+                        if (remoteData && remoteData.updatedAt && remoteData.updatedAt > (appState.updatedAt || 0)) {
+                            if (!remoteData.profile.adminPin) remoteData.profile.adminPin = DEFAULT_ADMIN_PIN;
+                            appState = remoteData;
+                            lastCloudHash = text;
+                            saveLocalState(currentRoomCode, appState);
+                            renderAll();
+                        }
+                    }
+                    updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
+                } else if (res.status === 404) {
+                    await pushStateToCloud();
+                } else {
+                    updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+                }
+            } catch (err) {
+                updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+            }
+        }
+
+        function initCloudSync() {
+            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+            pullStateFromCloud();
+            cloudSyncTimer = setInterval(pullStateFromCloud, 4500);
+        }
+
+        function commitStateChange(toastMsg = '') {
+            appState.updatedAt = Date.now();
+            saveLocalState(currentRoomCode, appState);
+            renderAll();
+            pushStateToCloud();
+            if (toastMsg) showToast(toastMsg, 'success');
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_DATA_PREFIX + currentRoomCode && e.newValue) {
+                try {
+                    const updated = JSON.parse(e.newValue);
+                    if (updated && updated.updatedAt > (appState.updatedAt || 0)) {
+                        appState = updated;
+                        renderAll();
+                    }
+                } catch (err) {}
+            }
+        });
+
+        function formatRupiah(num) {
+            const val = Math.round(Number(num) || 0);
+            return 'Rp ' + val.toLocaleString('id-ID');
+        }
+
+        function formatTanggalIndonesia(dateStr) {
+            if (!dateStr) return '-';
+            const bulan = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const year = parts[0];
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+            return `${day} ${bulan[monthIdx] || parts[1]} ${year}`;
+        }
+
+        function getVaultMetrics() {
+            const totalSaved = appState.transactions
+                .filter(t => t.type === 'deposit')
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+            const totalSpent = appState.transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+            const availableBalance = Math.max(0, totalSaved - totalSpent);
+            const targetTotal = Math.max(1, Number(appState.profile.targetTotal) || 120000000);
+            const remainingNeeded = Math.max(0, targetTotal - totalSaved);
+            const progressPct = Math.min(100, (totalSaved / targetTotal) * 100);
+
+            const weddingDate = new Date(appState.profile.weddingDate);
+            const now = new Date();
+            const diffDays = Math.max(1, Math.ceil((weddingDate - now) / 86400000));
+            const monthsLeft = Math.max(1, Math.ceil(diffDays / 30));
+            const weeksLeft = Math.max(1, Math.ceil(diffDays / 7));
+
+            const monthlyRec = Math.ceil(remainingNeeded / monthsLeft);
+            const weeklyRec = Math.ceil(remainingNeeded / weeksLeft);
+
+            return {
+                totalSaved,
+                totalSpent,
+                availableBalance,
+                targetTotal,
+                remainingNeeded,
+                progressPct,
+                diffDays,
+                monthsLeft,
+                monthlyRec,
+                weeklyRec
+            };
+        }
+
+        function getPocketNetSaved(pocketId) {
+            const saved = appState.transactions
+                .filter(t => t.type === 'deposit' && t.pocketId === pocketId)
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+            const spent = appState.transactions
+                .filter(t => t.type === 'expense' && t.pocketId === pocketId)
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+            return { saved, spent, net: Math.max(0, saved - spent) };
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-blush-600 text-white' : 'bg-sage-800 text-white';
+            const iconClass = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check';
+            toast.className = `animate-fade-up ${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function triggerCelebrationConfetti() {
+            const icons = ['fa-heart', 'fa-coins', 'fa-sparkles', 'fa-star'];
+            const colors = ['#336e53', '#db5874', '#d97706', '#468a6a', '#e67d9b'];
+            const centerX = window.innerWidth / 2;
+            const startY = Math.min(260, window.innerHeight * 0.32);
+
+            for (let i = 0; i < 22; i++) {
+                const el = document.createElement('i');
+                const icon = icons[i % icons.length];
+                const color = colors[i % colors.length];
+                const angle = (Math.PI * 2 * i) / 22;
+                const dist = 70 + Math.random() * 120;
+                const tx = Math.cos(angle) * dist;
+                const ty = Math.sin(angle) * dist + 90;
+
+                el.className = `fa-solid ${icon} confetti-piece text-sm`;
+                el.style.left = `${centerX}px`;
+                el.style.top = `${startY}px`;
+                el.style.color = color;
+                el.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+                el.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+            }
+        }
+
+        function closeAdminPinModal() {
+            const modal = document.getElementById('modal-admin-pin');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function requestRoleSwitch(targetRole) {
+            if (targetRole === 'viewer') {
+                setRole('viewer');
+                return;
+            }
+            if (isAdminAuthenticated) {
+                setRole('admin');
+                return;
+            }
+            const modal = document.getElementById('modal-admin-pin');
+            const input = document.getElementById('input-admin-pin');
+            const errEl = document.getElementById('admin-pin-error');
+            if (errEl) errEl.classList.add('hidden');
+            if (input) input.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => input && input.focus(), 50);
+            }
+        }
+
+        function togglePinVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-regular fa-eye';
+            }
+        }
+
+        function handleVerifyAdminPin(e) {
+            e.preventDefault();
+            const input = document.getElementById('input-admin-pin');
+            const errEl = document.getElementById('admin-pin-error');
+            const card = document.getElementById('modal-admin-pin-card');
+            const enteredPin = (input ? input.value : '').trim();
+            const validPin = String(appState.profile.adminPin || DEFAULT_ADMIN_PIN);
+
+            if (enteredPin === validPin) {
+                isAdminAuthenticated = true;
+                sessionStorage.setItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode, 'true');
+                closeAdminPinModal();
+                setRole('admin');
+                showToast('Berhasil masuk sebagai Admin Celengan!', 'success');
+            } else {
+                if (errEl) errEl.classList.remove('hidden');
+                if (card) {
+                    card.classList.remove('animate-shake');
+                    void card.offsetWidth;
+                    card.classList.add('animate-shake');
+                }
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+            }
+        }
+
+        function setRole(role) {
+            if (role === 'viewer') {
+                isAdminAuthenticated = false;
+                sessionStorage.removeItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode);
+            }
+            currentRole = role;
+            const isAdmin = role === 'admin';
+
+            const btnAdmin = document.getElementById('btn-role-admin');
+            const iconAdmin = document.getElementById('icon-role-admin');
+            const btnViewer = document.getElementById('btn-role-viewer');
+            const btnChangePin = document.getElementById('btn-change-pin');
+            const banner = document.getElementById('viewer-banner');
+            const pocketsCol = document.getElementById('pockets-container-col');
+
+            if (btnAdmin && btnViewer) {
+                if (isAdmin) {
+                    btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sage-700 text-white shadow-sm cursor-pointer';
+                    if (iconAdmin) iconAdmin.className = 'fa-solid fa-unlock text-[11px] text-sage-100';
+                    btnViewer.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-sage-800 hover:text-sage-950 cursor-pointer';
+                } else {
+                    btnViewer.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-sage-700 text-white shadow-sm cursor-pointer';
+                    btnAdmin.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-sage-800 hover:text-sage-950 cursor-pointer';
+                    if (iconAdmin) iconAdmin.className = 'fa-solid fa-lock text-[11px]';
+                }
+            }
+
+            if (btnChangePin) {
+                btnChangePin.classList.toggle('hidden', !isAdmin);
+            }
+            if (banner) {
+                banner.classList.toggle('hidden', isAdmin);
+            }
+
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('hidden', !isAdmin);
+            });
+
+            if (pocketsCol) {
+                pocketsCol.className = isAdmin ? 'lg:col-span-7 space-y-4' : 'lg:col-span-12 space-y-4';
+            }
+
+            renderAll();
+        }
+
+        function openChangePinModal() {
+            if (currentRole !== 'admin') return;
+            const modal = document.getElementById('modal-change-pin');
+            const errEl = document.getElementById('change-pin-error');
+            if (errEl) errEl.classList.add('hidden');
+            document.getElementById('input-old-pin').value = '';
+            document.getElementById('input-new-pin').value = '';
+            document.getElementById('input-confirm-pin').value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeChangePinModal() {
+            const modal = document.getElementById('modal-change-pin');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function handleChangeAdminPin(e) {
+            e.preventDefault();
+            const oldPin = document.getElementById('input-old-pin').value.trim();
+            const newPin = document.getElementById('input-new-pin').value.trim();
+            const confirmPin = document.getElementById('input-confirm-pin').value.trim();
+            const errEl = document.getElementById('change-pin-error');
+            const currentValidPin = String(appState.profile.adminPin || DEFAULT_ADMIN_PIN);
+
+            if (oldPin !== currentValidPin) {
+                errEl.textContent = 'PIN Admin saat ini tidak sesuai.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (newPin.length < 4) {
+                errEl.textContent = 'PIN baru minimal 4 karakter.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (newPin !== confirmPin) {
+                errEl.textContent = 'Konfirmasi PIN baru tidak cocok.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            appState.profile.adminPin = newPin;
+            closeChangePinModal();
+            commitStateChange('PIN Credential Admin berhasil diperbarui!');
+        }
+
+        // =================================================================
+        // EDIT TARGET TOTAL ANGGARAN & TANGGAL MODAL
+        // =================================================================
+        function openEditTargetModal() {
+            if (currentRole !== 'admin') {
+                requestRoleSwitch('admin');
+                return;
+            }
+            const modal = document.getElementById('modal-edit-target');
+            const input = document.getElementById('input-new-target-total');
+            const dateInput = document.getElementById('input-new-wedding-date');
+            if (input) input.value = appState.profile.targetTotal;
+            if (dateInput) dateInput.value = appState.profile.weddingDate || '2027-05-28';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeEditTargetModal() {
+            const modal = document.getElementById('modal-edit-target');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function setQuickTargetInput(val) {
+            const input = document.getElementById('input-new-target-total');
+            if (input) input.value = val;
+        }
+
+        function handleSaveTargetTotal(e) {
+            e.preventDefault();
+            if (currentRole !== 'admin') return;
+            const newTotal = Number(document.getElementById('input-new-target-total').value);
+            const newDate = document.getElementById('input-new-wedding-date').value;
+            const recalcPockets = document.getElementById('checkbox-recalc-pockets').checked;
+
+            if (!newDate) {
+                showToast('Pilih tanggal target pernikahan terlebih dahulu', 'error');
+                return;
+            }
+            if (!newTotal || newTotal < 1000000) {
+                showToast('Masukkan nominal target minimal Rp 1.000.000', 'error');
+                return;
+            }
+
+            appState.profile.weddingDate = newDate;
+            appState.profile.targetTotal = newTotal;
+
+            if (recalcPockets) {
+                const currentSum = appState.pockets.reduce((s, p) => s + (Number(p.target) || 0), 0);
+                appState.pockets.forEach(p => {
+                    const ratio = currentSum > 0
+                        ? (Number(p.target) || 0) / currentSum
+                        : (DEFAULT_POCKET_PERCENTAGES[p.id] || 10) / 100;
+                    p.target = Math.round((newTotal * ratio) / 10000) * 10000;
+                });
+            }
+
+            closeEditTargetModal();
+            commitStateChange(`Target (${formatRupiah(newTotal)}) & tanggal (${formatTanggalIndonesia(newDate)}) diperbarui!`);
+        }
+
+        // =================================================================
+        // DEVICE SYNC & ROOM MANAGEMENT
+        // =================================================================
+        function copyRoomCode() {
+            const code = currentRoomCode;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code)
+                    .then(() => showToast(`Kode "${code}" berhasil disalin!`))
+                    .catch(() => fallbackCopyText(code));
+            } else {
+                fallbackCopyText(code);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const input = document.getElementById('modal-current-room-code');
+            if (input) {
+                input.select();
+                document.execCommand('copy');
+                showToast(`Kode "${text}" berhasil disalin!`);
+            }
+        }
+
+        function joinRoomCode() {
+            const input = document.getElementById('input-join-room-code');
+            const rawCode = (input ? input.value : '').trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
+            if (!rawCode || rawCode.length < 4) {
+                showToast('Masukkan kode celengan yang valid (min. 4 karakter)', 'error');
+                return;
+            }
+            currentRoomCode = rawCode;
+            localStorage.setItem(STORAGE_ROOM_KEY, currentRoomCode);
+            isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode) === 'true';
+            appState = loadLocalState(currentRoomCode);
+            lastCloudHash = '';
+            input.value = '';
+            window.closeSyncModal();
+            setRole(isAdminAuthenticated ? 'admin' : 'viewer');
+            initCloudSync();
+            showToast(`Terhubung ke ruang celengan "${currentRoomCode}"!`);
+        }
+
+        function createNewRoom() {
+            const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+            const newCode = `NIKAH-${suffix}-2027`;
+            currentRoomCode = newCode;
+            localStorage.setItem(STORAGE_ROOM_KEY, currentRoomCode);
+            appState = getInitialDemoData();
+            saveLocalState(currentRoomCode, appState);
+            isAdminAuthenticated = true;
+            sessionStorage.setItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode, 'true');
+            lastCloudHash = '';
+            setRole('admin');
+            pushStateToCloud();
+            showToast(`Kode celengan baru dibuat: ${currentRoomCode}`);
+        }
+
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CelenganNikah_${currentRoomCode}_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('File cadangan JSON berhasil diunduh!');
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    if (imported && imported.profile && Array.isArray(imported.pockets)) {
+                        if (!imported.profile.adminPin) imported.profile.adminPin = DEFAULT_ADMIN_PIN;
+                        appState = imported;
+                        window.closeSyncModal();
+                        commitStateChange('Data cadangan JSON berhasil dipulihkan!');
+                    } else {
+                        showToast('Format file JSON tidak valid.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        // =================================================================
+        // TABS & SAVINGS / BUDGET / VENDOR ACTIONS
+        // =================================================================
+        function switchTab(tabName) {
+            const tabs = ['savings', 'budget', 'vendors', 'analytics'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (sec) {
+                    if (t === tabName) {
+                        sec.classList.remove('hidden', 'animate-fade-up');
+                        void sec.offsetWidth;
+                        sec.classList.add('animate-fade-up');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                }
+                if (nav) {
+                    if (t === tabName) {
+                        nav.classList.remove('tab-inactive');
+                        nav.classList.add('tab-active');
+                    } else {
+                        nav.classList.remove('tab-active');
+                        nav.classList.add('tab-inactive');
+                    }
+                }
+            });
+            if (tabName === 'analytics') {
+                setTimeout(renderAnalyticsCharts, 40);
+            }
+        }
+
+        function setQuickDeposit(amount) {
+            const input = document.getElementById('deposit-amount');
+            if (input) {
+                const current = Number(input.value) || 0;
+                input.value = current + amount;
+            }
+        }
+
+        function handleAddDeposit(e) {
+            e.preventDefault();
+            if (currentRole !== 'admin') return;
+            const amount = Number(document.getElementById('deposit-amount').value);
+            const contributorEl = document.querySelector('input[name="deposit-contributor"]:checked');
+            const contributor = contributorEl ? contributorEl.value : 'Mempelai Pria';
+            const pocketId = document.getElementById('deposit-pocket').value;
+            const date = document.getElementById('deposit-date').value || new Date().toISOString().split('T')[0];
+            const note = document.getElementById('deposit-note').value.trim() || `Setoran tabungan (${contributor})`;
+
+            if (!amount || amount <= 0) {
+                showToast('Masukkan nominal setoran yang valid', 'error');
+                return;
+            }
+
+            appState.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                type: 'deposit',
+                date,
+                amount,
+                contributor,
+                pocketId,
+                note
+            });
+
+            document.getElementById('deposit-amount').value = '';
+            document.getElementById('deposit-note').value = '';
+            triggerCelebrationConfetti();
+            commitStateChange(`Setoran ${formatRupiah(amount)} dari ${contributor} tersimpan!`);
+        }
+
+        function deleteTransaction(txId) {
+            if (currentRole !== 'admin') return;
+            appState.transactions = appState.transactions.filter(t => t.id !== txId);
+            commitStateChange('Mutasi celengan dihapus.');
+        }
+
+        function applyStandardAllocation() {
+            if (currentRole !== 'admin') return;
+            const total = Number(appState.profile.targetTotal) || 120000000;
+            appState.pockets.forEach(p => {
+                const pct = DEFAULT_POCKET_PERCENTAGES[p.id] || 10;
+                p.target = Math.round((total * (pct / 100)) / 10000) * 10000;
+            });
+            commitStateChange('Rasio alokasi standar (40/15/15/10/10/5/5) diterapkan!');
+        }
+
+        function openAddVendorModal() {
+            if (currentRole !== 'admin') return;
+            const modal = document.getElementById('modal-vendor');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeAddVendorModal() {
+            const modal = document.getElementById('modal-vendor');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function handleAddVendor(e) {
+            e.preventDefault();
+            if (currentRole !== 'admin') return;
+            const name = document.getElementById('vendor-name').value.trim();
+            const pocketId = document.getElementById('vendor-pocket').value;
+            const dueDate = document.getElementById('vendor-due-date').value;
+            const total = Number(document.getElementById('vendor-total').value);
+            const paid = Math.min(total, Number(document.getElementById('vendor-paid').value) || 0);
+            const phone = document.getElementById('vendor-phone').value.trim();
+
+            appState.vendors.push({
+                id: 'v-' + Date.now(),
+                name,
+                pocketId,
+                total,
+                paid,
+                dueDate,
+                phone
+            });
+
+            if (paid > 0) {
+                appState.transactions.unshift({
+                    id: 'tx-' + Date.now(),
+                    type: 'expense',
+                    date: new Date().toISOString().split('T')[0],
+                    amount: paid,
+                    contributor: 'Bayar Vendor',
+                    pocketId,
+                    note: `Pembayaran awal vendor: ${name}`
+                });
+            }
+
+            e.target.reset();
+            closeAddVendorModal();
+            commitStateChange(`Vendor "${name}" berhasil ditambahkan!`);
+        }
+
+        function payVendorFromVault(vendorId) {
+            if (currentRole !== 'admin') return;
+            const vendor = appState.vendors.find(v => v.id === vendorId);
+            if (!vendor) return;
+            const remaining = Math.max(0, Number(vendor.total) - Number(vendor.paid));
+            if (remaining <= 0) return;
+
+            const metrics = getVaultMetrics();
+            if (metrics.availableBalance <= 0) {
+                showToast('Saldo celengan siap pakai Rp 0. Tambah setoran dulu!', 'error');
+                return;
+            }
+
+            const payAmount = Math.min(remaining, metrics.availableBalance);
+            vendor.paid = Number(vendor.paid) + payAmount;
+
+            appState.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                type: 'expense',
+                date: new Date().toISOString().split('T')[0],
+                amount: payAmount,
+                contributor: 'Bayar Vendor',
+                pocketId: vendor.pocketId,
+                note: `Pembayaran vendor: ${vendor.name}`
+            });
+
+            commitStateChange(`Terbayar ${formatRupiah(payAmount)} untuk ${vendor.name} dari celengan!`);
+        }
+
+        function openResetModal() {
+            if (currentRole !== 'admin') return;
+            const modal = document.getElementById('modal-reset');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('modal-reset');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function confirmResetData() {
+            appState = getInitialDemoData();
+            closeResetModal();
+            commitStateChange('Data berhasil dikembalikan ke pengaturan awal.');
+        }
+
+        // =================================================================
+        // RENDER FUNCTIONS
+        // =================================================================
+        function renderHeaderAndVault() {
+            const metrics = getVaultMetrics();
+            const formattedDate = formatTanggalIndonesia(appState.profile.weddingDate);
+            document.getElementById('header-couple-names').textContent = appState.profile.coupleNames;
+            const headerDateText = document.getElementById('header-wedding-date-text');
+            if (headerDateText) headerDateText.textContent = formattedDate;
+            document.getElementById('header-countdown-badge').textContent = `H-${metrics.diffDays} Hari`;
+            document.getElementById('card-room-code').textContent = currentRoomCode;
+            const modalCodeInput = document.getElementById('modal-current-room-code');
+            if (modalCodeInput) modalCodeInput.value = currentRoomCode;
+
+            document.getElementById('vault-available-balance').textContent = formatRupiah(metrics.availableBalance);
+            document.getElementById('vault-total-saved').textContent = formatRupiah(metrics.totalSaved);
+            document.getElementById('vault-total-spent').textContent = formatRupiah(metrics.totalSpent);
+            document.getElementById('vault-target-total').textContent = formatRupiah(metrics.targetTotal);
+            document.getElementById('vault-remaining-needed').textContent = metrics.remainingNeeded > 0
+                ? `Kurang ${formatRupiah(metrics.remainingNeeded)} lagi`
+                : 'Target Dana Nikah Tercapai!';
+
+            const vaultDateEl = document.getElementById('vault-wedding-date-display');
+            if (vaultDateEl) vaultDateEl.textContent = formattedDate;
+            const vaultCountdownSub = document.getElementById('vault-countdown-sub');
+            if (vaultCountdownSub) vaultCountdownSub.textContent = `Hitung mundur H-${metrics.diffDays} Hari (${metrics.monthsLeft} bln)`;
+
+            document.getElementById('vault-progress-pct').textContent = `${metrics.progressPct.toFixed(1)}%`;
+            document.getElementById('vault-progress-bar').style.width = `${metrics.progressPct}%`;
+            document.getElementById('vault-months-left').textContent = metrics.monthsLeft;
+            document.getElementById('vault-monthly-rec').textContent = formatRupiah(metrics.monthlyRec);
+            document.getElementById('vault-weekly-rec').textContent = formatRupiah(metrics.weeklyRec);
+
+            // 4 Milestones
+            const milestones = [
+                { pct: 25, label: '25% • DP Venue', icon: 'fa-building-columns' },
+                { pct: 50, label: '50% • Katering & Dekor', icon: 'fa-utensils' },
+                { pct: 75, label: '75% • Busana & MUA', icon: 'fa-ring' },
+                { pct: 100, label: '100% • Siap Pelaminan!', icon: 'fa-heart' }
+            ];
+            const nextMs = milestones.find(m => metrics.progressPct < m.pct);
+            document.getElementById('vault-next-milestone-label').textContent = nextMs
+                ? `Milestone berikutnya: ${nextMs.label}`
+                : 'Semua milestone tercapai!';
+
+            const msGrid = document.getElementById('vault-milestones-grid');
+            msGrid.innerHTML = milestones.map(m => {
+                const reached = metrics.progressPct >= m.pct;
+                return `
+                    <div class="px-3 py-2 rounded-xl border text-[11px] font-bold flex items-center gap-2 ${
+                        reached
+                            ? 'bg-sage-200/90 border-sage-400 text-sage-950'
+                            : 'bg-[#e3ede6]/75 border-sage-300/70 text-sage-700/70'
+                    }">
+                        <i class="fa-solid ${reached ? 'fa-circle-check text-sage-700' : m.icon}"></i>
+                        <span class="truncate">${m.label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Contributor Breakdown
+            const contributors = [
+                { name: 'Mempelai Pria', icon: 'fa-user-tie', barColor: 'bg-sage-600', badgeBg: 'bg-sage-100 text-sage-800' },
+                { name: 'Mempelai Wanita', icon: 'fa-person-dress', barColor: 'bg-blush-500', badgeBg: 'bg-blush-100 text-blush-800' },
+                { name: 'Orang Tua / Keluarga', icon: 'fa-people-roof', barColor: 'bg-amber-500', badgeBg: 'bg-amber-100 text-amber-800' }
+            ];
+            const contribContainer = document.getElementById('contributor-breakdown-list');
+            contribContainer.innerHTML = contributors.map(c => {
+                const totalC = appState.transactions
+                    .filter(t => t.type === 'deposit' && t.contributor === c.name)
+                    .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+                const sharePct = metrics.totalSaved > 0 ? Math.round((totalC / metrics.totalSaved) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-bold text-gray-800 flex items-center gap-1.5">
+                                <span class="w-6 h-6 rounded-lg ${c.badgeBg} inline-flex items-center justify-center text-[11px]">
+                                    <i class="fa-solid ${c.icon}"></i>
+                                </span>
+                                ${c.name}
+                            </span>
+                            <span class="font-extrabold text-gray-900">${formatRupiah(totalC)} <span class="text-[11px] font-normal text-gray-400">(${sharePct}%)</span></span>
+                        </div>
+                        <div class="w-full h-2 bg-cream-200 rounded-full overflow-hidden">
+                            <div class="h-full ${c.barColor} rounded-full transition-all duration-500" style="width: ${sharePct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPocketsAndSelects() {
+            const pocketSelects = ['deposit-pocket', 'vendor-pocket'];
+            pocketSelects.forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (sel) {
+                    const prev = sel.value;
+                    sel.innerHTML = appState.pockets.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                    if (prev) sel.value = prev;
+                }
+            });
+
+            const colorStyles = {
+                sage: {
+                    iconBg: 'bg-sage-100/80 text-sage-700',
+                    bar: 'from-sage-500 to-sage-600',
+                    badge: 'bg-sage-100 text-sage-800'
+                },
+                blush: {
+                    iconBg: 'bg-blush-100/80 text-blush-600',
+                    bar: 'from-blush-400 to-blush-600',
+                    badge: 'bg-blush-100 text-blush-800'
+                },
+                amber: {
+                    iconBg: 'bg-amber-100/80 text-amber-700',
+                    bar: 'from-amber-400 to-amber-600',
+                    badge: 'bg-amber-100 text-amber-800'
+                }
+            };
+
+            const grid = document.getElementById('savings-pockets-grid');
+            grid.innerHTML = appState.pockets.map((p, idx) => {
+                const { saved, spent, net } = getPocketNetSaved(p.id);
+                const target = Math.max(1, Number(p.target) || 1);
+                const pct = Math.min(100, (saved / target) * 100);
+                const cardThemes = [
+                    { bg: 'bg-sage-50/90 border-sage-200', iconBg: 'bg-sage-200/70 text-sage-800', bar: 'bg-sage-600' },
+                    { bg: 'bg-blush-50/90 border-blush-200', iconBg: 'bg-blush-200/70 text-blush-800', bar: 'bg-blush-500' },
+                    { bg: 'bg-amber-50/85 border-amber-200', iconBg: 'bg-amber-200/70 text-amber-800', bar: 'bg-amber-600' }
+                ];
+                const theme = cardThemes[idx % cardThemes.length];
+                return `
+                    <div class="card-hover-lift ${theme.bg} rounded-2xl p-4 border card-shadow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl ${theme.iconBg} flex items-center justify-center shrink-0">
+                                        <i class="fa-solid ${p.icon}"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-gray-900 text-xs sm:text-sm truncate">${p.name}</h4>
+                                        <div class="text-[11px] text-gray-500">Target: ${formatRupiah(p.target)}</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-extrabold text-sage-800 bg-cream-50/90 border border-sage-200/80 px-2 py-0.5 rounded-lg shrink-0">${pct.toFixed(0)}%</span>
+                            </div>
+                            <div class="mt-3">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-gray-600">Terkumpul: <strong class="text-gray-900">${formatRupiah(saved)}</strong></span>
+                                    <span class="text-[11px] text-sage-800 font-semibold">Sisa: ${formatRupiah(net)}</span>
+                                </div>
+                                <div class="w-full h-2 bg-cream-200 rounded-full overflow-hidden">
+                                    <div class="h-full ${theme.bar} rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        ${spent > 0 ? `<div class="mt-2.5 pt-2 border-t border-black/5 text-[11px] text-blush-700 font-medium">Terpakai bayar vendor: ${formatRupiah(spent)}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTransactions() {
+            const filter = document.getElementById('filter-tx-type').value;
+            const tbody = document.getElementById('transactions-table-body');
+            const filtered = appState.transactions.filter(t => filter === 'all' || t.type === filter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400">Belum ada catatan mutasi pada kategori ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const pocket = appState.pockets.find(p => p.id === t.pocketId);
+                const isDeposit = t.type === 'deposit';
+                return `
+                    <tr class="hover:bg-cream-50/70 transition">
+                        <td class="py-3.5 px-4 whitespace-nowrap text-gray-500 font-medium">${t.date}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-bold text-gray-800">${t.note}</div>
+                            <div class="text-[11px] text-gray-400">${pocket ? pocket.name : 'Umum'}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${isDeposit ? 'bg-sage-50 text-sage-800 border border-sage-200/60' : 'bg-blush-50 text-blush-700 border border-blush-200/60'}">
+                                ${t.contributor}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-extrabold whitespace-nowrap ${isDeposit ? 'text-sage-700' : 'text-blush-600'}">
+                            ${isDeposit ? '+' : '−'} ${formatRupiah(t.amount)}
+                        </td>
+                        <td class="py-3.5 px-4 text-center admin-only ${currentRole !== 'admin' ? 'hidden' : ''}">
+                            <button type="button" onclick="window.deleteTransaction('${t.id}')" class="w-7 h-7 rounded-lg hover:bg-blush-50 text-gray-400 hover:text-blush-600 transition cursor-pointer" title="Hapus mutasi">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderBudgetTab() {
+            const totalTarget = Math.max(1, Number(appState.profile.targetTotal) || 120000000);
+            document.getElementById('budget-tab-total-display').textContent = formatRupiah(totalTarget);
+
+            const tbody = document.getElementById('budget-allocation-tbody');
+            tbody.innerHTML = appState.pockets.map(p => {
+                const { saved } = getPocketNetSaved(p.id);
+                const target = Number(p.target) || 0;
+                const sharePct = ((target / totalTarget) * 100).toFixed(1);
+                const gap = Math.max(0, target - saved);
+                const readyPct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 100;
+
+                return `
+                    <tr class="hover:bg-cream-50/70 transition">
+                        <td class="py-3.5 px-4 font-bold text-gray-800 flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-sage-50 text-sage-600 inline-flex items-center justify-center text-xs">
+                                <i class="fa-solid ${p.icon}"></i>
+                            </span>
+                            ${p.name}
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-semibold text-gray-600">${sharePct}%</td>
+                        <td class="py-3.5 px-4 text-right font-extrabold text-gray-900">${formatRupiah(target)}</td>
+                        <td class="py-3.5 px-4 text-right font-bold text-sage-700">${formatRupiah(saved)}</td>
+                        <td class="py-3.5 px-4 text-right font-semibold ${gap > 0 ? 'text-blush-600' : 'text-sage-600'}">
+                            ${gap > 0 ? formatRupiah(gap) : 'Terpenuhi'}
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${readyPct >= 100 ? 'bg-sage-100 text-sage-800' : 'bg-cream-100 text-gray-700'}">
+                                ${readyPct}%
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderVendorsTab() {
+            const grid = document.getElementById('vendors-grid');
+            const badge = document.getElementById('nav-vendor-alert-badge');
+            const today = new Date();
+            let urgentCount = 0;
+
+            grid.innerHTML = appState.vendors.map(v => {
+                const pocket = appState.pockets.find(p => p.id === v.pocketId);
+                const remaining = Math.max(0, Number(v.total) - Number(v.paid));
+                const isPaidOff = remaining === 0;
+                const due = new Date(v.dueDate);
+                const daysUntil = Math.ceil((due - today) / 86400000);
+                const isUrgent = !isPaidOff && daysUntil <= 7;
+                if (isUrgent) urgentCount++;
+
+                const cardTheme = isUrgent ? 'card-blush border-blush-400' : (isPaidOff ? 'card-sage' : 'card-sand');
+
+                return `
+                    <div class="card-hover-lift ${isUrgent ? 'bg-blush-50/95 border-blush-300' : 'bg-sage-50/85 border-sage-200'} rounded-3xl p-5 border card-shadow flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-[11px] font-bold text-sage-900 bg-sage-200/85 px-2.5 py-0.5 rounded-full">
+                                        ${pocket ? pocket.name : 'Vendor'}
+                                    </span>
+                                    <h4 class="font-bold text-gray-900 text-base mt-2">${v.name}</h4>
+                                </div>
+                                ${isPaidOff
+                                    ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sage-200 text-sage-900">Lunas</span>`
+                                    : isUrgent
+                                        ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blush-200 text-blush-900"><i class="fa-solid fa-bell mr-1"></i>H-${Math.max(0, daysUntil)}</span>`
+                                        : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-200 text-amber-950">${v.paid > 0 ? 'DP Masuk' : 'Belum Bayar'}</span>`
+                                }
+                            </div>
+
+                            <div class="mt-4 space-y-1.5 text-xs">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Total Kontrak</span>
+                                    <span class="font-bold text-gray-900">${formatRupiah(v.total)}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Sudah Dibayar</span>
+                                    <span class="font-bold text-sage-800">${formatRupiah(v.paid)}</span>
+                                </div>
+                                <div class="flex justify-between pt-1.5 border-t border-black/10">
+                                    <span class="font-semibold text-gray-800">Sisa Tagihan</span>
+                                    <span class="font-extrabold ${isPaidOff ? 'text-sage-800' : 'text-blush-700'}">${formatRupiah(remaining)}</span>
+                                </div>
+                                <div class="text-[11px] text-gray-600 pt-1">
+                                    <i class="fa-regular fa-calendar mr-1"></i> Jatuh tempo: ${v.dueDate}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-black/10 flex items-center gap-2">
+                            ${!isPaidOff ? `
+                                <button type="button" onclick="window.payVendorFromVault('${v.id}')" class="admin-only ${currentRole !== 'admin' ? 'hidden' : ''} flex-1 py-2 px-3 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold transition cursor-pointer">
+                                    <i class="fa-solid fa-wallet mr-1"></i> Bayar dari Tabungan
+                                </button>
+                            ` : ''}
+                            ${v.phone ? `
+                                <a href="https://wa.me/${v.phone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener" class="py-2 px-3 rounded-xl bg-sage-200 hover:bg-sage-300 text-sage-900 text-xs font-bold transition" title="Chat WhatsApp Vendor">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (badge) {
+                badge.textContent = urgentCount;
+                badge.classList.toggle('hidden', urgentCount === 0);
+            }
+        }
+
+        function updateSavingsSimulator() {
+            const groom = Number(document.getElementById('sim-groom-slider').value) || 0;
+            const bride = Number(document.getElementById('sim-bride-slider').value) || 0;
+            const combined = groom + bride;
+            const metrics = getVaultMetrics();
+
+            document.getElementById('sim-groom-val').textContent = `${formatRupiah(groom)} / bln`;
+            document.getElementById('sim-bride-val').textContent = `${formatRupiah(bride)} / bln`;
+            document.getElementById('sim-total-monthly').textContent = `${formatRupiah(combined)} / bln`;
+
+            const monthsNeeded = combined > 0 ? Math.ceil(metrics.remainingNeeded / combined) : 999;
+            document.getElementById('sim-months-result').textContent = metrics.remainingNeeded === 0
+                ? 'Sudah Tercapai!'
+                : `${monthsNeeded} Bulan`;
+
+            const statusEl = document.getElementById('sim-status-badge');
+            if (monthsNeeded <= metrics.monthsLeft) {
+                statusEl.textContent = `Aman! Tercapai ${metrics.monthsLeft - monthsNeeded} bulan sebelum Hari-H`;
+                statusEl.className = 'text-[11px] font-bold text-sage-700 mt-1';
+            } else {
+                statusEl.textContent = `Perlu tambah ${formatRupiah(metrics.monthlyRec - combined)}/bln agar tepat waktu`;
+                statusEl.className = 'text-[11px] font-bold text-blush-600 mt-1';
+            }
+        }
+
+        function renderAnalyticsCharts() {
+            if (typeof Chart === 'undefined') return;
+
+            // 1. Growth Line Chart
+            const growthCanvas = document.getElementById('savingsGrowthChart');
+            if (growthCanvas) {
+                const growthCtx = growthCanvas.getContext('2d');
+                if (growthChartInstance) growthChartInstance.destroy();
+
+                const deposits = [...appState.transactions]
+                    .filter(t => t.type === 'deposit')
+                    .sort((a, b) => a.date.localeCompare(b.date));
+
+                let running = 0;
+                const labels = deposits.map(d => d.date);
+                const dataPoints = deposits.map(d => {
+                    running += Number(d.amount) || 0;
+                    return running;
+                });
+
+                growthChartInstance = new Chart(growthCtx, {
+                    type: 'line',
+                    data: {
+                        labels: labels.length ? labels : ['Hari Ini'],
+                        datasets: [{
+                            label: 'Akumulasi Tabungan',
+                            data: dataPoints.length ? dataPoints : [0],
+                            borderColor: '#336e53',
+                            backgroundColor: 'rgba(70, 138, 106, 0.16)',
+                            fill: true,
+                            tension: 0.35,
+                            pointBackgroundColor: '#db5874',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => ` ${ctx.dataset.label}: ${formatRupiah(ctx.raw)}`
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#4b5563',
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+                                    callback: val => 'Rp ' + (val / 1000000) + ' Jt'
+                                },
+                                grid: { color: '#f3f4f6' }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#4b5563',
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                                },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Donut Chart: Distribusi Alokasi Anggaran
+            const donutCanvas = document.getElementById('allocationDonutChart');
+            if (donutCanvas) {
+                const donutCtx = donutCanvas.getContext('2d');
+                if (donutChartInstance) donutChartInstance.destroy();
+
+                const palette = ['#336e53', '#468a6a', '#db5874', '#c33958', '#6aa789', '#d97706', '#0d9488'];
+                donutChartInstance = new Chart(donutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: appState.pockets.map(p => p.name),
+                        datasets: [{
+                            data: appState.pockets.map(p => Number(p.target) || 0),
+                            backgroundColor: appState.pockets.map((_, idx) => palette[idx % palette.length]),
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '64%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#374151',
+                                    boxWidth: 10,
+                                    padding: 12,
+                                    font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => ` ${ctx.label}: ${formatRupiah(ctx.raw)}`
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderAll() {
+            renderHeaderAndVault();
+            renderPocketsAndSelects();
+            renderTransactions();
+            renderBudgetTab();
+            renderVendorsTab();
+            updateSavingsSimulator();
+        }
+
+        // Expose all handlers globally
+        Object.assign(window, {
+            renderAnalyticsCharts,
+            setRole,
+            requestRoleSwitch,
+            closeAdminPinModal,
+            togglePinVisibility,
+            handleVerifyAdminPin,
+            openChangePinModal,
+            closeChangePinModal,
+            handleChangeAdminPin,
+            openEditTargetModal,
+            closeEditTargetModal,
+            setQuickTargetInput,
+            handleSaveTargetTotal,
+            copyRoomCode,
+            joinRoomCode,
+            createNewRoom,
+            exportBackupJSON,
+            importBackupJSON,
+            switchTab,
+            setQuickDeposit,
+            handleAddDeposit,
+            deleteTransaction,
+            renderTransactions,
+            applyStandardAllocation,
+            openAddVendorModal,
+            closeAddVendorModal,
+            handleAddVendor,
+            payVendorFromVault,
+            openResetModal,
+            closeResetModal,
+            confirmResetData,
+            updateSavingsSimulator
+        });
+
+        // Keyboard Escape listener for all modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                window.closeSyncModal();
+                closeEditTargetModal();
+                closeAdminPinModal();
+                closeChangePinModal();
+                closeAddVendorModal();
+                closeResetModal();
+            }
+        });
+
+        // Initial setup
+        const depositDateInput = document.getElementById('deposit-date');
+        if (depositDateInput) depositDateInput.value = new Date().toISOString().split('T')[0];
+
+        setRole(currentRole);
+        initCloudSync();
+    </script>
+</body>
+</html>
