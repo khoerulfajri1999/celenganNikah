@@ -429,7 +429,7 @@
                 <div class="mt-5 p-3.5 rounded-2xl bg-blush-200/75 border border-blush-300 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="text-[11px] font-semibold text-blush-900">Kode Ruang Celengan</div>
-                        <div class="text-xs font-mono font-bold text-blush-950 truncate" id="card-room-code">FAJRI-MARYAM</div>
+                        <div class="text-xs font-mono font-bold text-blush-950 truncate" id="card-room-code">FAJRI-MARYAM-2027</div>
                     </div>
                     <button type="button" onclick="window.openSyncModal()" class="relative z-20 cursor-pointer px-3 py-1.5 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold shrink-0 transition">
                         Kelola
@@ -716,317 +716,289 @@
     <footer class="bg-[#d7e7dd] border-t border-sage-300 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sage-900">
             <div><strong>CelenganNikah </strong> — Perencana Tabungan & Anggaran Pernikahan Pasangan</div>
-            <div id="footer-storage-note">Sinkronisasi real-time antar perangkat & backup lokal otomatis</div>
+            <div id="footer-storage-note">Sinkronisasi Firebase real-time antar perangkat & backup lokal otomatis</div>
         </div>
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- MODAL: HUBUNGKAN PERANGKAT & SINKRONISASI KODE RUANG CELENGAN         -->
+    <!-- MODALS & OVERLAYS                                                     -->
     <!-- ===================================================================== -->
+
+    <!-- MODAL 1: HUBUNGKAN PERANGKAT PASANGAN (#modal-invite) -->
     <div id="modal-invite" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="modal-pop bg-cream-50 rounded-3xl max-w-md w-full p-6 border border-sage-200 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
+        <div class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-sage-200 text-sage-800 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl bg-sage-200 text-sage-900 flex items-center justify-center">
                         <i class="fa-solid fa-link"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sage-950 text-base">Hubungkan Perangkat Pasangan</h3>
-                        <p class="text-[11px] text-sage-800">Bagikan kode atau tautan langsung agar HP & laptop terhubung</p>
+                        <h3 class="font-bold text-stone-950 text-base">Hubungkan Perangkat Pasangan</h3>
+                        <p class="text-[11px] text-stone-600" id="modal-sync-detail">Status: Menghubungkan ke Firebase...</p>
                     </div>
                 </div>
-                <button type="button" onclick="window.closeSyncModal()" class="w-8 h-8 rounded-full hover:bg-sage-200 flex items-center justify-center text-sage-800 cursor-pointer">
+                <button type="button" onclick="window.closeSyncModal()" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="mt-4 space-y-4">
-                <!-- Active Room Code -->
-                <div class="p-4 rounded-2xl bg-sage-100/90 border border-sage-300">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-sage-800 mb-1.5">Kode Ruang Celengan Anda Saat Ini</label>
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="modal-current-room-code" readonly value="FAJRI-MARYAM" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-sage-300 font-mono text-sm font-extrabold text-sage-950 focus:outline-none">
-                        <button type="button" onclick="window.copyRoomCode()" class="px-3.5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer">
-                            <i class="fa-regular fa-copy"></i> Salin Kode
-                        </button>
-                    </div>
-
-                    <!-- Instant Share Link (One-Click Connect on Phone) -->
-                    <div class="mt-3 pt-2.5 border-t border-sage-200/80">
-                        <label class="block text-[11px] font-bold text-sage-900 mb-1">Tautan Undangan Otomatis (Buka di HP)</label>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="modal-share-link" readonly class="flex-1 px-3 py-2 rounded-xl bg-cream-50 border border-sage-300 text-[11px] font-mono text-sage-900 focus:outline-none">
-                            <button type="button" onclick="window.copyShareLink()" class="px-3 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-[11px] font-bold transition shrink-0 cursor-pointer">
-                                <i class="fa-solid fa-share-nodes mr-1"></i> Salin Link
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 pt-2.5 border-t border-sage-200 flex items-center justify-between gap-2">
-                        <span id="modal-sync-detail" class="text-[11px] font-semibold text-sage-800">Status: Memeriksa koneksi...</span>
-                        <button type="button" onclick="window.forceSyncNow()" class="px-2.5 py-1 rounded-lg bg-sage-200 hover:bg-sage-300 text-sage-950 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
-                            <i class="fa-solid fa-arrows-rotate"></i> Sinkronkan Sekarang
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Join Partner Room Code -->
-                <div class="p-4 rounded-2xl bg-blush-50/90 border border-blush-200">
-                    <label class="block text-xs font-bold text-blush-950 mb-1.5">Gabung ke Kode Celengan Pasangan</label>
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="input-join-room-code" placeholder="Masukkan kode (misal: FAJRI-MARYAM)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-blush-300 font-mono text-xs font-bold uppercase text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-500">
-                        <button type="button" onclick="window.joinRoomCode()" class="px-4 py-2.5 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold transition shrink-0 cursor-pointer">
-                            Hubungkan
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Create New Room & Backup JSON -->
-                <div class="pt-2 border-t border-sage-200/70 space-y-2.5">
-                    <button type="button" onclick="window.createNewRoom()" class="w-full py-2.5 px-4 rounded-xl bg-[#e7d8c1] hover:bg-[#dcc8aa] text-stone-900 border border-[#cbb799] text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-wand-magic-sparkles text-amber-800"></i> Buat Kode Ruang Celengan Baru
+            <!-- Kode Ruang Celengan Aktif -->
+            <div class="p-3.5 rounded-2xl bg-sage-100/90 border border-sage-300 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-sage-950">Kode Ruang Celengan Aktif</span>
+                    <button type="button" onclick="window.forceSyncNow()" class="text-[11px] font-bold text-sage-800 hover:text-sage-950 underline flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-arrows-rotate"></i> Sinkronkan Sekarang
                     </button>
-
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="window.exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-sage-200/80 hover:bg-sage-300 text-sage-950 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-download"></i> Unduh Backup JSON
-                        </button>
-                        <label class="py-2.5 px-3 rounded-xl bg-blush-200/80 hover:bg-blush-300 text-blush-950 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-upload"></i> Pulihkan JSON
-                            <input type="file" accept=".json" onchange="window.importBackupJSON(event)" class="hidden">
-                        </label>
-                    </div>
                 </div>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="modal-current-room-code" readonly value="FAJRI-MARYAM-2027" class="flex-1 px-3 py-2 rounded-xl bg-white border border-sage-300 font-mono text-xs font-extrabold text-sage-950">
+                    <button type="button" onclick="window.copyRoomCode()" class="px-3.5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shrink-0 cursor-pointer">
+                        <i class="fa-regular fa-copy mr-1"></i> Salin Kode
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tautan Undangan Langsung (1-Klik di HP) -->
+            <div class="p-3.5 rounded-2xl bg-blush-100/90 border border-blush-300 space-y-2">
+                <span class="block text-xs font-bold text-blush-950">Tautan Langsung untuk HP (Otomatis Terhubung)</span>
+                <p class="text-[11px] text-blush-900/80">Kirim tautan ini ke WhatsApp HP Anda/pasangan. Saat dibuka, HP langsung tersinkronisasi otomatis ke ruang yang sama.</p>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="modal-share-link" readonly class="flex-1 px-3 py-2 rounded-xl bg-white border border-blush-300 text-[11px] font-medium text-stone-800">
+                    <button type="button" onclick="window.copyShareLink()" class="px-3.5 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-share-nodes mr-1"></i> Salin Link
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gabung ke Kode Celengan Pasangan -->
+            <div class="p-3.5 rounded-2xl bg-cream-100 border border-[#cbbda3] space-y-2">
+                <span class="block text-xs font-bold text-stone-900">Gabung ke Kode Celengan Lain</span>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="input-join-room-code" placeholder="Masukkan kode (misal: FAJRI-MARYAM-2027)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#cbbda3] font-mono text-xs uppercase text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <button type="button" onclick="window.joinRoomCode()" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold shrink-0 cursor-pointer">
+                        Hubungkan
+                    </button>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-[11px] text-stone-600">Ingin membuat ruang baru terpisah?</span>
+                    <button type="button" onclick="window.createNewRoom()" class="text-[11px] font-bold text-sage-800 hover:underline cursor-pointer">
+                        + Buat Kode Ruang Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cadangan / Backup JSON Offline -->
+            <div class="pt-2 border-t border-[#cbbda3] flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="window.exportBackupJSON()" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-download"></i> Unduh Backup JSON
+                </button>
+                <label class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-upload"></i> Pulihkan JSON
+                    <input type="file" accept=".json" onchange="window.importBackupJSON(event)" class="hidden">
+                </label>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL: UBAH TARGET TOTAL ANGGARAN & TANGGAL PERNIKAHAN                -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 2: ATUR TARGET TOTAL & TANGGAL PERNIKAHAN (#modal-edit-target) -->
     <div id="modal-edit-target" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="modal-pop bg-cream-50 rounded-3xl max-w-md w-full p-6 border border-sage-200 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-200/80 text-amber-900 flex items-center justify-center">
-                        <i class="fa-solid fa-bullseye"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-stone-900 text-base">Atur Target Anggaran & Tanggal</h3>
-                        <p class="text-[11px] text-stone-600">Sesuaikan target dana dan rencana tanggal pernikahan</p>
-                    </div>
-                </div>
-                <button type="button" onclick="window.closeEditTargetModal()" class="w-8 h-8 rounded-full hover:bg-amber-200/60 flex items-center justify-center text-stone-700 cursor-pointer">
+        <div class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-stone-950 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-bullseye text-sage-700"></i> Atur Target Dana & Hari-H
+                </h3>
+                <button type="button" onclick="window.closeEditTargetModal()" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <form onsubmit="window.handleSaveTargetTotal(event)" class="mt-4 space-y-4">
+            <form onsubmit="window.handleSaveTargetTotal(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-stone-800 mb-1">Target Tanggal Pernikahan (Hari-H)</label>
-                    <input type="date" id="input-new-wedding-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-sm font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
-                    <p class="text-[11px] text-stone-600 mt-1">
-                        <i class="fa-regular fa-clock mr-1 text-sage-700"></i> Mengubah tanggal akan otomatis menghitung ulang hitung mundur hari dan saran setoran bulanan.
-                    </p>
-                </div>
-
-                <div class="pt-2 border-t border-stone-200/80">
-                    <label class="block text-xs font-bold text-stone-800 mb-1.5">Pilihan Cepat Nominal Target Anggaran</label>
-                    <div class="grid grid-cols-4 gap-2">
-                        <button type="button" onclick="window.setQuickTargetInput(80000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 80 Jt</button>
-                        <button type="button" onclick="window.setQuickTargetInput(100000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 100 Jt</button>
-                        <button type="button" onclick="window.setQuickTargetInput(150000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 150 Jt</button>
-                        <button type="button" onclick="window.setQuickTargetInput(250000000)" class="py-2 px-2 rounded-xl bg-[#e7d8c1] hover:bg-sage-200 text-stone-900 font-bold text-xs border border-[#cbb799] transition cursor-pointer">Rp 250 Jt</button>
-                    </div>
+                    <input type="date" id="input-new-wedding-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#cbbda3] text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-stone-800 mb-1">Nominal Target Total Baru (Rp)</label>
-                    <input type="number" id="input-new-target-total" required min="1000000" step="500000" placeholder="Contoh: 150000000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-sm font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <label class="block text-xs font-bold text-stone-800 mb-1">Target Total Dana Pernikahan (Rp)</label>
+                    <input type="number" id="input-new-target-total" required min="1000000" step="500000" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#cbbda3] text-sm font-extrabold text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <div class="grid grid-cols-3 gap-2 mt-2">
+                        <button type="button" onclick="window.setQuickTargetInput(80000000)" class="py-1.5 rounded-lg bg-stone-200 hover:bg-sage-200 text-xs font-bold text-stone-900 cursor-pointer">Rp 80 Jt</button>
+                        <button type="button" onclick="window.setQuickTargetInput(120000000)" class="py-1.5 rounded-lg bg-stone-200 hover:bg-sage-200 text-xs font-bold text-stone-900 cursor-pointer">Rp 120 Jt</button>
+                        <button type="button" onclick="window.setQuickTargetInput(150000000)" class="py-1.5 rounded-lg bg-stone-200 hover:bg-sage-200 text-xs font-bold text-stone-900 cursor-pointer">Rp 150 Jt</button>
+                    </div>
                 </div>
 
-                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-[#fbf6ee] border border-[#cbb799] cursor-pointer">
-                    <input type="checkbox" id="checkbox-recalc-pockets" checked class="mt-0.5 rounded accent-sage-700">
-                    <div class="text-xs">
-                        <div class="font-bold text-stone-900">Hitung Ulang Otomatis Semua Kantong (Proporsional)</div>
-                        <div class="text-stone-600 mt-0.5">Membagi target baru secara proporsional ke seluruh 7 kantong tabungan sesuai rasio masing-masing.</div>
-                    </div>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-sage-100/80 border border-sage-300 cursor-pointer">
+                    <input type="checkbox" id="checkbox-recalc-pockets" checked class="mt-0.5 accent-sage-700">
+                    <span class="text-xs text-sage-950 font-medium">Hitung ulang target 7 kantong tabungan secara proporsional sesuai total baru</span>
                 </label>
 
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="window.closeEditTargetModal()" class="px-4 py-2.5 rounded-xl bg-[#e7d8c1] hover:bg-[#dcc8aa] text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">Simpan Perubahan</button>
+                    <button type="button" onclick="window.closeEditTargetModal()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL: VERIFIKASI CREDENTIAL (PIN ADMIN)                              -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 3: VERIFIKASI PIN ADMIN (#modal-admin-pin) -->
     <div id="modal-admin-pin" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div id="modal-admin-pin-card" class="modal-pop bg-cream-50 rounded-3xl max-w-sm w-full p-6 border border-sage-200 shadow-2xl">
-            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-stone-900 text-base">Verifikasi Credential Admin</h3>
-                        <p class="text-[11px] text-stone-600">Masukkan PIN Admin pasangan untuk membuka akses edit</p>
-                    </div>
-                </div>
-                <button type="button" onclick="window.closeAdminPinModal()" class="w-8 h-8 rounded-full hover:bg-amber-200/60 flex items-center justify-center text-stone-700 cursor-pointer">
+        <div id="modal-admin-pin-card" class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-stone-950 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-sage-700"></i> Verifikasi Credential Admin
+                </h3>
+                <button type="button" onclick="window.closeAdminPinModal()" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
+            <p class="text-xs text-stone-600">Masukkan PIN Admin untuk membuka fitur catat setoran, ubah target, dan bayar vendor. (PIN default: <strong class="font-mono">123456</strong>)</p>
 
-            <form onsubmit="window.handleVerifyAdminPin(event)" class="mt-4 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-stone-800 mb-1">PIN Keamanan Admin</label>
-                    <div class="relative">
-                        <input type="password" id="input-admin-pin" required maxlength="12" inputmode="numeric" placeholder="Masukkan PIN (Default: 123456)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#fbf6ee] border border-[#cbb799] text-sm font-mono tracking-widest font-bold text-stone-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
-                        <button type="button" onclick="window.togglePinVisibility('input-admin-pin', 'icon-toggle-admin-pin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800 cursor-pointer">
-                            <i id="icon-toggle-admin-pin" class="fa-regular fa-eye"></i>
-                        </button>
-                    </div>
-                    <p id="admin-pin-error" class="hidden text-xs font-semibold text-blush-700 mt-1.5">
-                        <i class="fa-solid fa-circle-exclamation mr-1"></i> PIN Admin salah. Silakan coba lagi.
-                    </p>
-                    <p class="text-[11px] text-stone-600 mt-1.5">
-                        <i class="fa-solid fa-circle-info mr-1"></i> PIN demo bawaan adalah <code class="font-mono font-bold text-stone-900 bg-[#e7d8c1] px-1.5 py-0.5 rounded">123456</code>. Anda dapat menggantinya setelah masuk.
-                    </p>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" onclick="window.closeAdminPinModal()" class="px-4 py-2 rounded-xl bg-[#e7d8c1] hover:bg-[#dcc8aa] text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">
-                        <i class="fa-solid fa-unlock-keyhole mr-1"></i> Buka Akses Admin
+            <form onsubmit="window.handleVerifyAdminPin(event)" class="space-y-3">
+                <div class="relative">
+                    <input type="password" id="input-admin-pin" required placeholder="Masukkan PIN Admin" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-white border border-[#cbbda3] text-sm font-bold tracking-widest text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <button type="button" onclick="window.togglePinVisibility('input-admin-pin', 'icon-toggle-admin-pin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800 cursor-pointer">
+                        <i id="icon-toggle-admin-pin" class="fa-regular fa-eye"></i>
                     </button>
                 </div>
+                <p id="admin-pin-error" class="hidden text-xs font-bold text-blush-700">PIN tidak valid. Silakan coba lagi.</p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="window.closeAdminPinModal()" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold cursor-pointer">Masuk Admin</button>
+                </div>
             </form>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL: GANTI PIN CREDENTIAL ADMIN                                     -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 4: GANTI PIN ADMIN (#modal-change-pin) -->
     <div id="modal-change-pin" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="modal-pop bg-cream-50 rounded-3xl max-w-sm w-full p-6 border border-sage-200 shadow-2xl">
-            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-sage-200 text-sage-800 flex items-center justify-center">
-                        <i class="fa-solid fa-key"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-sage-950 text-base">Ubah PIN Credential Admin</h3>
-                        <p class="text-[11px] text-sage-800">PIN baru akan tersinkronisasi untuk ruang celengan ini</p>
-                    </div>
-                </div>
-                <button type="button" onclick="window.closeChangePinModal()" class="w-8 h-8 rounded-full hover:bg-sage-200 flex items-center justify-center text-sage-800 cursor-pointer">
+        <div class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-stone-950 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-700"></i> Ganti PIN Credential Admin
+                </h3>
+                <button type="button" onclick="window.closeChangePinModal()" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
-            <form onsubmit="window.handleChangeAdminPin(event)" class="mt-4 space-y-3.5">
+            <form onsubmit="window.handleChangeAdminPin(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-sage-900 mb-1">PIN Admin Saat Ini</label>
-                    <input type="password" id="input-old-pin" required maxlength="12" inputmode="numeric" placeholder="Masukkan PIN lama" class="w-full px-3.5 py-2 rounded-xl bg-[#e7f1eb] border border-sage-300 text-sm font-mono text-sage-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <label class="block text-xs font-bold text-stone-800 mb-1">PIN Saat Ini</label>
+                    <input type="password" id="input-old-pin" required class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-sage-900 mb-1">PIN Baru (4–12 digit angka)</label>
-                    <input type="password" id="input-new-pin" required minlength="4" maxlength="12" inputmode="numeric" placeholder="Contoh: 280527" class="w-full px-3.5 py-2 rounded-xl bg-[#e7f1eb] border border-sage-300 text-sm font-mono text-sage-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <label class="block text-xs font-bold text-stone-800 mb-1">PIN Baru (Min. 4 karakter)</label>
+                    <input type="password" id="input-new-pin" required minlength="4" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-sage-900 mb-1">Konfirmasi PIN Baru</label>
-                    <input type="password" id="input-confirm-pin" required minlength="4" maxlength="12" inputmode="numeric" placeholder="Ulangi PIN baru" class="w-full px-3.5 py-2 rounded-xl bg-[#e7f1eb] border border-sage-300 text-sm font-mono text-sage-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                    <label class="block text-xs font-bold text-stone-800 mb-1">Konfirmasi PIN Baru</label>
+                    <input type="password" id="input-confirm-pin" required minlength="4" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-bold">
                 </div>
-                <p id="change-pin-error" class="hidden text-xs font-semibold text-blush-700"></p>
-
+                <p id="change-pin-error" class="hidden text-xs font-bold text-blush-700"></p>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="window.closeChangePinModal()" class="px-4 py-2 rounded-xl bg-sage-200 hover:bg-sage-300 text-sage-900 text-xs font-bold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">Simpan PIN Baru</button>
+                    <button type="button" onclick="window.closeChangePinModal()" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold cursor-pointer">Simpan PIN Baru</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL: TAMBAH VENDOR BARU                                             -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 5: TAMBAH VENDOR BARU (#modal-vendor) -->
     <div id="modal-vendor" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="modal-pop bg-cream-50 rounded-3xl max-w-md w-full p-6 border border-sage-200 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-3 border-b border-sage-200/60">
-                <h3 class="font-bold text-blush-950 text-base">Tambah Vendor & Tagihan</h3>
-                <button type="button" onclick="window.closeAddVendorModal()" class="w-8 h-8 rounded-full hover:bg-blush-200 flex items-center justify-center text-blush-900 cursor-pointer">
+        <div class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-stone-950 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-store text-sage-700"></i> Tambah Vendor Pernikahan
+                </h3>
+                <button type="button" onclick="window.closeAddVendorModal()" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <form onsubmit="window.handleAddVendor(event)" class="mt-4 space-y-3.5">
+            <form onsubmit="window.handleAddVendor(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-blush-950 mb-1">Nama Vendor / Layanan</label>
-                    <input type="text" id="vendor-name" required placeholder="Misal: Gedung Serbaguna Melati" class="w-full px-3.5 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs text-blush-950">
+                    <label class="block text-xs font-bold text-stone-800 mb-1">Nama Vendor</label>
+                    <input type="text" id="vendor-name" required placeholder="Contoh: Kebaya Ayu & MUA" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-semibold">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-blush-950 mb-1">Kantong Anggaran</label>
-                        <select id="vendor-pocket" class="w-full px-3 py-2 rounded-xl border border-blush-300 text-xs bg-[#fbe9ee] text-blush-950"></select>
+                        <label class="block text-xs font-bold text-stone-800 mb-1">Pos Kantong</label>
+                        <select id="vendor-pocket" class="w-full px-3 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-semibold"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-blush-950 mb-1">Jatuh Tempo</label>
-                        <input type="date" id="vendor-due-date" required class="w-full px-3 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs text-blush-950">
+                        <label class="block text-xs font-bold text-stone-800 mb-1">Jatuh Tempo</label>
+                        <input type="date" id="vendor-due-date" required class="w-full px-3 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-semibold">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-blush-950 mb-1">Total Kontrak (Rp)</label>
-                        <input type="number" id="vendor-total" required min="100000" step="50000" placeholder="15000000" class="w-full px-3 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs font-bold text-blush-950">
+                        <label class="block text-xs font-bold text-stone-800 mb-1">Total Kontrak (Rp)</label>
+                        <input type="number" id="vendor-total" required min="100000" step="50000" class="w-full px-3 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-bold">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-blush-950 mb-1">Sudah Dibayar / DP (Rp)</label>
-                        <input type="number" id="vendor-paid" required min="0" step="50000" value="0" class="w-full px-3 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs font-bold text-blush-950">
+                        <label class="block text-xs font-bold text-stone-800 mb-1">DP Sudah Dibayar (Rp)</label>
+                        <input type="number" id="vendor-paid" min="0" step="50000" value="0" class="w-full px-3 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs font-bold">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-blush-950 mb-1">No. WhatsApp Vendor (Opsional)</label>
-                    <input type="text" id="vendor-phone" placeholder="6281234567890" class="w-full px-3.5 py-2 rounded-xl bg-[#fbe9ee] border border-blush-300 text-xs text-blush-950">
+                    <label class="block text-xs font-bold text-stone-800 mb-1">No. WhatsApp Vendor (Opsional)</label>
+                    <input type="text" id="vendor-phone" placeholder="6281234567890" class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#cbbda3] text-xs">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="window.closeAddVendorModal()" class="px-4 py-2 rounded-xl bg-blush-200 text-blush-950 text-xs font-bold cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold cursor-pointer">Simpan Vendor</button>
+                    <button type="button" onclick="window.closeAddVendorModal()" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold cursor-pointer">Simpan Vendor</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL: KONFIRMASI RESET DEMO                                          -->
-    <!-- ===================================================================== -->
+    <!-- MODAL 6: RESET DATA DEMO (#modal-reset) -->
     <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-        <div class="modal-pop bg-cream-50 rounded-3xl max-w-sm w-full p-6 border border-sage-200 shadow-2xl text-center">
-            <div class="w-12 h-12 rounded-2xl bg-blush-100 text-blush-600 flex items-center justify-center mx-auto mb-3">
-                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
-            </div>
-            <h3 class="font-bold text-blush-950 text-base">Reset ke Data Awal?</h3>
-            <p class="text-xs text-blush-900/80 mt-1">Seluruh transaksi dan perubahan pada kode ruang celengan ini akan dikembalikan ke data simulasi awal (PIN default: 123456).</p>
-            <div class="flex items-center justify-center gap-2 mt-5">
-                <button type="button" onclick="window.closeResetModal()" class="px-4 py-2 rounded-xl bg-blush-200 text-blush-950 text-xs font-bold cursor-pointer">Batal</button>
+        <div class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 class="font-bold text-blush-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-blush-600"></i> Reset ke Data Awal?
+            </h3>
+            <p class="text-xs text-stone-700">Seluruh catatan setoran, vendor, dan perubahan target pada ruang ini akan dikembalikan ke data simulasi awal.</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="window.closeResetModal()" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
                 <button type="button" onclick="window.confirmResetData()" class="px-4 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold cursor-pointer">Ya, Reset Data</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification -->
+    <!-- TOAST NOTIFICATION CONTAINER -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ===================================================================== -->
-    <!-- APPLICATION LOGIC & REAL-TIME SYNC                                    -->
+    <!-- APPLICATION LOGIC & REAL-TIME SYNC (FIREBASE FIRESTORE)               -->
     <!-- ===================================================================== -->
     <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =================================================================
+        // KONFIGURASI FIREBASE GRATIS ANDA (GANTI SAAT DEPLOY KE GITHUB)
+        // =================================================================
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD82eC9Asg6AdBDrfyTOlCGCoCple-wvEY",
+            authDomain: "celengan-nikah.firebaseapp.com",
+            projectId: "celengan-nikah",
+            storageBucket: "celengan-nikah.firebasestorage.app",
+            messagingSenderId: "290747475206",
+            appId: "1:290747475206:web:49d19cf42c71de627eea87",
+            measurementId: "G-RKPLY4QTS8"
+        };
+
+        const activeFirebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : (USER_FIREBASE_CONFIG.apiKey ? USER_FIREBASE_CONFIG : null);
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'celengannikah-shared-app';
+
         const STORAGE_ROOM_KEY = 'celengannikah_active_room_v1';
         const STORAGE_DATA_PREFIX = 'celengannikah_vault_data_';
         const STORAGE_ADMIN_AUTH_PREFIX = 'celengannikah_admin_unlocked_';
-        const DEFAULT_ROOM_CODE = 'FAJRI-MARYAM';
+        const DEFAULT_ROOM_CODE = 'FAJRI-MARYAM-2027';
         const DEFAULT_ADMIN_PIN = '123456';
 
         // Cek parameter URL ?room=... agar tautan langsung otomatis menghubungkan HP & Laptop
@@ -1041,9 +1013,14 @@
         let currentRole = isAdminAuthenticated ? 'admin' : 'viewer';
         let growthChartInstance = null;
         let donutChartInstance = null;
-        let cloudSyncTimer = null;
-        let lastCloudHash = '';
-        const CLOUD_BUCKET_ID = 'G7k9M2pX5vQ8nL3wR6tZ';
+
+        // State Firebase
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let fbUser = null;
+        let unsubscribeRoomSnapshot = null;
+        let isApplyingRemoteSnapshot = false;
 
         const DEFAULT_POCKET_PERCENTAGES = {
             catering: 40,
@@ -1124,154 +1101,183 @@
 
         let appState = loadLocalState(currentRoomCode, Boolean(urlRoomParam));
 
-        function updateSyncStatusUI(mode, label) {
+        function updateSyncStatusUI(state, labelText, customDetail = '') {
             const pill = document.getElementById('sync-status-pill');
             const dot = document.getElementById('sync-status-dot');
             const text = document.getElementById('sync-status-text');
-            const modalDetail = document.getElementById('modal-sync-detail');
-            if (!pill || !dot || !text) return;
+            const detail = document.getElementById('modal-sync-detail');
+            if (text) text.textContent = labelText;
 
-            text.textContent = label;
-            if (mode === 'online') {
-                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-800 border border-sage-200 cursor-pointer hover:opacity-90 transition';
-                dot.className = 'w-2 h-2 rounded-full bg-sage-500';
-                if (modalDetail) modalDetail.textContent = `Status: Terkoneksi Cloud (${new Date().toLocaleTimeString('id-ID')})`;
-            } else if (mode === 'syncing') {
-                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 cursor-pointer hover:opacity-90 transition';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-                if (modalDetail) modalDetail.textContent = 'Status: Menyinkronkan data...';
+            const timeNow = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (detail) {
+                if (customDetail) {
+                    detail.textContent = customDetail;
+                } else {
+                    detail.textContent = state === 'online'
+                        ? `Status: Terhubung Firebase Real-Time (${timeNow})`
+                        : state === 'syncing'
+                            ? 'Status: Menghubungkan ke Firebase Firestore...'
+                            : 'Status: Mode Lokal (Isi USER_FIREBASE_CONFIG untuk sync HP ↔ Laptop)';
+                }
+            }
+
+            if (!pill || !dot) return;
+            if (state === 'online') {
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-900 border border-sage-300 cursor-pointer hover:opacity-90 transition';
+                dot.className = 'w-2 h-2 rounded-full bg-sage-600';
+            } else if (state === 'syncing') {
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 cursor-pointer hover:opacity-90 transition';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
             } else {
-                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blush-50 text-blush-800 border border-blush-200 cursor-pointer hover:opacity-90 transition';
-                dot.className = 'w-2 h-2 rounded-full bg-blush-500';
-                if (modalDetail) modalDetail.textContent = 'Status: Offline / Tertahan Jaringan';
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-900 border border-blush-300 cursor-pointer hover:opacity-90 transition';
+                dot.className = 'w-2 h-2 rounded-full bg-blush-600';
             }
         }
 
-        async function fetchRemoteRoomData(roomCode) {
-            const safeKey = `cn_${roomCode.replace(/[^A-Z0-9_-]/g, '_')}`;
-            const ts = Date.now();
-
-            // 1. Primary kvdb endpoint
-            try {
-                const res = await fetch(`https://kvdb.io/${CLOUD_BUCKET_ID}/${encodeURIComponent(safeKey)}?t=${ts}`, {
-                    method: 'GET',
-                    cache: 'no-store'
-                });
-                if (res.ok) {
-                    const text = await res.text();
-                    if (text && text.trim().startsWith('{')) {
-                        return { status: 'found', data: JSON.parse(text), raw: text };
-                    }
-                } else if (res.status === 404) {
-                    return { status: 'empty' };
-                }
-            } catch (e) {}
-
-            // 2. Fallback keyvalue relay endpoint
-            try {
-                const res2 = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/cn2027sync/${encodeURIComponent(safeKey)}?t=${ts}`, {
-                    method: 'GET',
-                    cache: 'no-store'
-                });
-                if (res2.ok) {
-                    const rawJson = await res2.json();
-                    if (rawJson && typeof rawJson === 'string' && rawJson.startsWith('{')) {
-                        return { status: 'found', data: JSON.parse(rawJson), raw: rawJson };
-                    }
-                    return { status: 'empty' };
-                }
-            } catch (e) {}
-
-            // 3. Fallback jsonblob / npoint compatible public echo store via localStorage bridge
-            return { status: 'error' };
+        function getRoomDocRef(roomCode) {
+            if (!fbDb) return null;
+            return doc(fbDb, 'artifacts', appId, 'public', 'data', 'celengan_rooms', roomCode);
         }
 
         async function pushStateToCloud() {
-            const safeKey = `cn_${currentRoomCode.replace(/[^A-Z0-9_-]/g, '_')}`;
-            const payload = JSON.stringify(appState);
-            lastCloudHash = payload;
-            let synced = false;
-
-            // Push to primary kvdb
-            try {
-                const res = await fetch(`https://kvdb.io/${CLOUD_BUCKET_ID}/${encodeURIComponent(safeKey)}`, {
-                    method: 'POST',
-                    body: payload
-                });
-                if (res.ok) synced = true;
-            } catch (err) {}
-
-            // Mirror to fallback keyvalue relay
-            try {
-                const res2 = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/cn2027sync/${encodeURIComponent(safeKey)}/${encodeURIComponent(payload)}`, {
-                    method: 'POST'
-                });
-                if (res2.ok) synced = true;
-            } catch (err) {}
-
-            if (synced) {
-                updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
-            } else {
+            if (!fbDb || !fbUser) {
                 updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+                return false;
             }
-            return synced;
-        }
-
-        async function pullStateFromCloud(forceApply = false) {
-            const result = await fetchRemoteRoomData(currentRoomCode);
-            if (result.status === 'found' && result.data) {
-                const remoteData = result.data;
-                if (remoteData.profile && Array.isArray(remoteData.pockets)) {
-                    const remoteTime = Number(remoteData.updatedAt) || 0;
-                    const localTime = Number(appState.updatedAt) || 0;
-                    if (forceApply || remoteTime > localTime) {
-                        if (!remoteData.profile.adminPin) remoteData.profile.adminPin = DEFAULT_ADMIN_PIN;
-                        appState = remoteData;
-                        lastCloudHash = result.raw || JSON.stringify(remoteData);
-                        saveLocalState(currentRoomCode, appState);
-                        renderAll();
-                    }
-                }
-                updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
+            try {
+                const roomRef = getRoomDocRef(currentRoomCode);
+                await setDoc(roomRef, {
+                    payload: JSON.stringify(appState),
+                    updatedAt: Number(appState.updatedAt) || Date.now(),
+                    roomCode: currentRoomCode
+                });
+                updateSyncStatusUI('online', `Cloud Real-Time • ${currentRoomCode}`);
                 return true;
-            } else if (result.status === 'empty') {
-                if ((appState.updatedAt || 0) === 0) {
-                    appState.updatedAt = Date.now();
-                    saveLocalState(currentRoomCode, appState);
-                }
-                await pushStateToCloud();
-                return true;
-            } else {
-                updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+            } catch (err) {
+                console.error('Gagal mengunggah ke Firestore:', err);
+                updateSyncStatusUI('offline', `Gagal Sync • ${currentRoomCode}`, 'Status: Gagal menulis ke database (Periksa Firestore Rules)');
                 return false;
             }
         }
 
+        function subscribeToRoomRealtime(roomCode, forceOverrideLocal = false) {
+            if (unsubscribeRoomSnapshot) {
+                unsubscribeRoomSnapshot();
+                unsubscribeRoomSnapshot = null;
+            }
+            if (!fbDb || !fbUser) return;
+
+            updateSyncStatusUI('syncing', `Menghubungkan • ${roomCode}`);
+            const roomRef = getRoomDocRef(roomCode);
+
+            unsubscribeRoomSnapshot = onSnapshot(roomRef, async (snapshot) => {
+                if (snapshot.exists()) {
+                    const docData = snapshot.data();
+                    if (docData && docData.payload) {
+                        try {
+                            const remoteState = JSON.parse(docData.payload);
+                            if (remoteState && remoteState.profile && Array.isArray(remoteState.pockets)) {
+                                const remoteTime = Number(remoteState.updatedAt) || 0;
+                                const localTime = Number(appState.updatedAt) || 0;
+                                if (forceOverrideLocal || remoteTime > localTime) {
+                                    forceOverrideLocal = false;
+                                    isApplyingRemoteSnapshot = true;
+                                    if (!remoteState.profile.adminPin) remoteState.profile.adminPin = DEFAULT_ADMIN_PIN;
+                                    appState = remoteState;
+                                    saveLocalState(roomCode, appState);
+                                    renderAll();
+                                    isApplyingRemoteSnapshot = false;
+                                }
+                            }
+                        } catch (parseErr) {
+                            console.error('Gagal parsing data cloud:', parseErr);
+                        }
+                    }
+                    updateSyncStatusUI('online', `Cloud Real-Time • ${roomCode}`);
+                } else {
+                    if ((appState.updatedAt || 0) === 0) {
+                        appState.updatedAt = Date.now();
+                        saveLocalState(roomCode, appState);
+                    }
+                    await pushStateToCloud();
+                }
+            }, (error) => {
+                console.error('Firestore listener error:', error);
+                updateSyncStatusUI('offline', `Mode Lokal • ${roomCode}`, 'Status: Koneksi database tertahan (Cek Firestore Rules / Internet)');
+            });
+        }
+
+        async function initFirebaseSync() {
+            if (!activeFirebaseConfig || !activeFirebaseConfig.apiKey) {
+                updateSyncStatusUI(
+                    'offline',
+                    `Mode Lokal • ${currentRoomCode}`,
+                    'Status: Konfigurasi Firebase belum diisi (Isi USER_FIREBASE_CONFIG di index.html)'
+                );
+                return;
+            }
+
+            try {
+                updateSyncStatusUI('syncing', `Autentikasi Cloud...`);
+                fbApp = initializeApp(activeFirebaseConfig);
+                fbAuth = getAuth(fbApp);
+                fbDb = getFirestore(fbApp);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
+                    fbUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(fbAuth);
+                    fbUser = cred.user;
+                }
+
+                if (fbUser) {
+                    subscribeToRoomRealtime(currentRoomCode, Boolean(urlRoomParam));
+                }
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateSyncStatusUI(
+                    'offline',
+                    `Mode Lokal • ${currentRoomCode}`,
+                    'Status: Gagal autentikasi Firebase (Aktifkan Anonymous Auth di Firebase Console)'
+                );
+            }
+        }
+
         async function forceSyncNow() {
+            if (!fbDb || !fbUser) {
+                await initFirebaseSync();
+                if (!fbDb || !fbUser) {
+                    showToast('Konfigurasi Firebase belum diisi pada USER_FIREBASE_CONFIG.', 'error');
+                    return;
+                }
+            }
             updateSyncStatusUI('syncing', `Menyinkronkan • ${currentRoomCode}`);
-            const pulled = await pullStateFromCloud(false);
-            const pushed = await pushStateToCloud();
-            if (pulled || pushed) {
-                showToast(`Data ruang "${currentRoomCode}" berhasil disinkronkan!`);
-            } else {
-                showToast('Gagal menjangkau server cloud. Periksa koneksi internet.', 'error');
+            try {
+                const roomRef = getRoomDocRef(currentRoomCode);
+                const snap = await getDoc(roomRef);
+                if (snap.exists()) {
+                    const docData = snap.data();
+                    if (docData && docData.payload) {
+                        const remoteState = JSON.parse(docData.payload);
+                        if ((Number(remoteState.updatedAt) || 0) > (Number(appState.updatedAt) || 0)) {
+                            appState = remoteState;
+                            saveLocalState(currentRoomCode, appState);
+                            renderAll();
+                        }
+                    }
+                }
+                const pushed = await pushStateToCloud();
+                if (pushed) {
+                    showToast(`Ruang "${currentRoomCode}" berhasil disinkronkan real-time!`);
+                }
+            } catch (e) {
+                showToast('Gagal menyinkronkan dengan database cloud.', 'error');
             }
         }
-
-        function initCloudSync() {
-            if (cloudSyncTimer) clearInterval(cloudSyncTimer);
-            pullStateFromCloud(Boolean(urlRoomParam));
-            cloudSyncTimer = setInterval(() => pullStateFromCloud(false), 3000);
-        }
-
-        // Tarik pembaruan seketika saat tab HP/Laptop dibuka kembali
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                pullStateFromCloud(false);
-            }
-        });
 
         function commitStateChange(toastMsg = '') {
+            if (isApplyingRemoteSnapshot) return;
             appState.updatedAt = Date.now();
             saveLocalState(currentRoomCode, appState);
             renderAll();
@@ -1691,15 +1697,14 @@
                 appState = getInitialDemoData(true);
             }
 
-            lastCloudHash = '';
             input.value = '';
             refreshShareLinkField();
             window.closeSyncModal();
             setRole(isAdminAuthenticated ? 'admin' : 'viewer');
-            updateSyncStatusUI('syncing', `Mengambil data • ${currentRoomCode}`);
 
-            await pullStateFromCloud(true);
-            initCloudSync();
+            if (fbDb && fbUser) {
+                subscribeToRoomRealtime(currentRoomCode, true);
+            }
             showToast(`Terhubung ke ruang celengan "${currentRoomCode}"!`);
         }
 
@@ -1712,10 +1717,12 @@
             saveLocalState(currentRoomCode, appState);
             isAdminAuthenticated = true;
             sessionStorage.setItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode, 'true');
-            lastCloudHash = '';
             refreshShareLinkField();
             setRole('admin');
-            pushStateToCloud();
+            if (fbDb && fbUser) {
+                subscribeToRoomRealtime(currentRoomCode, false);
+                pushStateToCloud();
+            }
             showToast(`Kode celengan baru dibuat: ${currentRoomCode}`);
         }
 
@@ -2441,7 +2448,7 @@
         if (depositDateInput) depositDateInput.value = new Date().toISOString().split('T')[0];
 
         setRole(currentRole);
-        initCloudSync();
+        initFirebaseSync();
     </script>
 </body>
 </html>
