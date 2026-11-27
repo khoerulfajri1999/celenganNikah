@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CelenganNikah — Tabungan & Anggaran Pernikahan Pasangan</title>
+    <title>CelenganNikah (WedSave) v1.3 — Tabungan & Anggaran Pernikahan Pasangan</title>
     
     <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -538,11 +538,14 @@
 
                 <!-- Savings Pockets Grid (7 Cols or 12 Cols in Viewer Mode) -->
                 <div id="pockets-container-col" class="lg:col-span-7 space-y-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h3 class="font-bold text-sage-950 text-base">Kantong Tabungan (Savings Pockets)</h3>
                             <p class="text-xs text-stone-600">Kesiapan dana terkumpul dibanding target masing-masing pos pernikahan</p>
                         </div>
+                        <button type="button" onclick="window.openPocketModal()" class="admin-only btn-press px-3.5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Tambah Kantong
+                        </button>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="savings-pockets-grid">
@@ -607,11 +610,19 @@
                         <button type="button" onclick="window.applyStandardAllocation()" class="admin-only px-4 py-2.5 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
                             <i class="fa-solid fa-sliders mr-1.5"></i> Terapkan Rasio Standar (40/15/15/10/10/5/5)
                         </button>
+                        <button type="button" onclick="window.openPocketModal()" class="admin-only px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-plus mr-1.5"></i> Tambah Pos Kantong
+                        </button>
                     </div>
                 </div>
 
+                <!-- Summary Total Allocation Percentage Banner -->
+                <div id="budget-allocation-summary" class="mt-4 px-4 py-2.5 rounded-2xl bg-[#e6dfd1] border border-[#cbbda3] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <!-- Rendered dynamically -->
+                </div>
+
                 <!-- Table of Pockets Target & Readiness -->
-                <div class="overflow-x-auto mt-4 rounded-2xl border border-sage-300/80 bg-[#e6f0ea]">
+                <div class="overflow-x-auto mt-3 rounded-2xl border border-sage-300/80 bg-[#e6f0ea]">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-sage-300 bg-sage-200/70 text-[11px] font-bold uppercase text-sage-800">
@@ -621,6 +632,7 @@
                                 <th class="py-3 px-3 text-right">Terkumpul di Kantong</th>
                                 <th class="py-3 px-3 text-right">Kekurangan</th>
                                 <th class="py-3 px-3 text-center">Kesiapan</th>
+                                <th class="py-3 px-3 text-center admin-only">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="budget-allocation-tbody" class="divide-y divide-sage-200 text-xs">
@@ -715,7 +727,7 @@
     <!-- Footer -->
     <footer class="bg-[#d7e7dd] border-t border-sage-300 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sage-900">
-            <div><strong>CelenganNikah </strong> — Perencana Tabungan & Anggaran Pernikahan Pasangan</div>
+            <div><strong>CelenganNikah (WedSave) v1.3</strong> — Perencana Tabungan & Anggaran Pernikahan Pasangan</div>
             <div id="footer-storage-note">Sinkronisasi Firebase real-time antar perangkat & backup lokal otomatis</div>
         </div>
     </footer>
@@ -961,6 +973,95 @@
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="window.closeResetModal()" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
                 <button type="button" onclick="window.confirmResetData()" class="px-4 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold cursor-pointer">Ya, Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 7: TAMBAH / EDIT KANTONG TABUNGAN (#modal-pocket) -->
+    <div id="modal-pocket" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-pocket-title" class="font-bold text-stone-950 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-wallet text-sage-700"></i> Tambah Kantong Tabungan
+                </h3>
+                <button type="button" onclick="window.closePocketModal()" class="w-8 h-8 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="window.handleSavePocket(event)" class="space-y-3.5">
+                <input type="hidden" id="pocket-edit-id" value="">
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-800 mb-1">Nama Kantong / Pos Pernikahan</label>
+                    <input type="text" id="pocket-name" required placeholder="Contoh: Bulan Madu / Sewa Mobil" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#cbbda3] text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-800 mb-1">Pilih Ikon Kantong</label>
+                    <select id="pocket-icon" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#cbbda3] text-xs font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                        <option value="fa-utensils">🍽️ Katering & Konsumsi</option>
+                        <option value="fa-building-columns">🏛️ Venue & Gedung</option>
+                        <option value="fa-fan">🌸 Dekorasi Pelaminan</option>
+                        <option value="fa-ring">💍 Busana, MUA & Cincin</option>
+                        <option value="fa-camera-retro">📸 Dokumentasi Foto/Video</option>
+                        <option value="fa-gem">💎 Mahar & Seserahan</option>
+                        <option value="fa-shield-heart">🛡️ Dana Darurat & Cadangan</option>
+                        <option value="fa-plane-departure">✈️ Bulan Madu / Honeymoon</option>
+                        <option value="fa-envelope-open-text">💌 Undangan & Souvenir</option>
+                        <option value="fa-music">🎶 Hiburan & Sound System</option>
+                        <option value="fa-car">🚗 Transportasi & Akomodasi</option>
+                        <option value="fa-piggy-bank">🐷 Tabungan Umum</option>
+                    </select>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-sage-100/85 border border-sage-300 space-y-3">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-sage-900">
+                        <span>Alokasi Target Kantong</span>
+                        <span>Dari Total: <strong id="pocket-modal-total-ref">Rp 120.000.000</strong></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-stone-800 mb-1">Porsi Persentase (%)</label>
+                            <div class="relative">
+                                <input type="number" id="pocket-percent" min="0" max="100" step="0.1" oninput="window.syncPocketPercentToAmount()" class="w-full px-3 py-2 pr-7 rounded-xl bg-white border border-sage-300 text-xs font-extrabold text-sage-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-500">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-stone-800 mb-1">Target Nominal (Rp)</label>
+                            <input type="number" id="pocket-target" required min="0" step="10000" oninput="window.syncPocketAmountToPercent()" class="w-full px-3 py-2 rounded-xl bg-white border border-sage-300 text-xs font-extrabold text-stone-950 focus:outline-none focus:ring-2 focus:ring-sage-600">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button type="button" onclick="window.setQuickPocketPercent(5)" class="py-1 rounded-lg bg-white hover:bg-sage-200 border border-sage-300 text-[11px] font-bold text-sage-900 cursor-pointer">5%</button>
+                        <button type="button" onclick="window.setQuickPocketPercent(10)" class="py-1 rounded-lg bg-white hover:bg-sage-200 border border-sage-300 text-[11px] font-bold text-sage-900 cursor-pointer">10%</button>
+                        <button type="button" onclick="window.setQuickPocketPercent(15)" class="py-1 rounded-lg bg-white hover:bg-sage-200 border border-sage-300 text-[11px] font-bold text-sage-900 cursor-pointer">15%</button>
+                        <button type="button" onclick="window.setQuickPocketPercent(25)" class="py-1 rounded-lg bg-white hover:bg-sage-200 border border-sage-300 text-[11px] font-bold text-sage-900 cursor-pointer">25%</button>
+                        <button type="button" onclick="window.setQuickPocketPercent(40)" class="py-1 rounded-lg bg-white hover:bg-sage-200 border border-sage-300 text-[11px] font-bold text-sage-900 cursor-pointer">40%</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="window.closePocketModal()" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold shadow-sm cursor-pointer">Simpan Kantong</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 8: KONFIRMASI HAPUS KANTONG (#modal-delete-pocket) -->
+    <div id="modal-delete-pocket" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="modal-pop bg-[#f6efe6] border border-[#cbbda3] rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 class="font-bold text-blush-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-trash-can text-blush-600"></i> Hapus Kantong Tabungan?
+            </h3>
+            <p class="text-xs text-stone-700" id="delete-pocket-desc">Apakah Anda yakin ingin menghapus kantong ini?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="window.closeDeletePocketModal()" class="px-4 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">Batal</button>
+                <button type="button" onclick="window.confirmDeletePocket()" class="px-4 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold cursor-pointer">Ya, Hapus Kantong</button>
             </div>
         </div>
     </div>
@@ -1850,6 +1951,178 @@
             commitStateChange('Rasio alokasi standar (40/15/15/10/10/5/5) diterapkan!');
         }
 
+        // =================================================================
+        // CRUD KANTONG TABUNGAN (TAMBAH, EDIT, PERSEN, HAPUS)
+        // =================================================================
+        let pendingDeletePocketId = null;
+
+        function openPocketModal(pocketId = null) {
+            if (currentRole !== 'admin') {
+                requestRoleSwitch('admin');
+                return;
+            }
+            const modal = document.getElementById('modal-pocket');
+            const titleEl = document.getElementById('modal-pocket-title');
+            const editIdEl = document.getElementById('pocket-edit-id');
+            const nameEl = document.getElementById('pocket-name');
+            const iconEl = document.getElementById('pocket-icon');
+            const pctEl = document.getElementById('pocket-percent');
+            const targetEl = document.getElementById('pocket-target');
+            const refEl = document.getElementById('pocket-modal-total-ref');
+
+            const totalBudget = Math.max(1, Number(appState.profile.targetTotal) || 120000000);
+            if (refEl) refEl.textContent = formatRupiah(totalBudget);
+
+            if (pocketId) {
+                const pocket = appState.pockets.find(p => p.id === pocketId);
+                if (!pocket) return;
+                titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square text-sage-700"></i> Edit Kantong & Persentase';
+                editIdEl.value = pocket.id;
+                nameEl.value = pocket.name;
+                iconEl.value = pocket.icon || 'fa-piggy-bank';
+                const currentTarget = Number(pocket.target) || 0;
+                targetEl.value = currentTarget;
+                pctEl.value = ((currentTarget / totalBudget) * 100).toFixed(1);
+            } else {
+                titleEl.innerHTML = '<i class="fa-solid fa-wallet text-sage-700"></i> Tambah Kantong Tabungan';
+                editIdEl.value = '';
+                nameEl.value = '';
+                iconEl.value = 'fa-piggy-bank';
+                const usedTarget = appState.pockets.reduce((s, p) => s + (Number(p.target) || 0), 0);
+                const remainingBudget = Math.max(0, totalBudget - usedTarget);
+                const defaultPct = remainingBudget > 0 ? Math.min(100, Number(((remainingBudget / totalBudget) * 100).toFixed(1))) : 10;
+                pctEl.value = defaultPct;
+                targetEl.value = Math.round((totalBudget * (defaultPct / 100)) / 10000) * 10000;
+            }
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => nameEl && nameEl.focus(), 50);
+            }
+        }
+
+        function closePocketModal() {
+            const modal = document.getElementById('modal-pocket');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function syncPocketPercentToAmount() {
+            const totalBudget = Math.max(1, Number(appState.profile.targetTotal) || 120000000);
+            const pct = Math.max(0, Number(document.getElementById('pocket-percent').value) || 0);
+            const amount = Math.round((totalBudget * (pct / 100)) / 10000) * 10000;
+            document.getElementById('pocket-target').value = amount;
+        }
+
+        function syncPocketAmountToPercent() {
+            const totalBudget = Math.max(1, Number(appState.profile.targetTotal) || 120000000);
+            const amount = Math.max(0, Number(document.getElementById('pocket-target').value) || 0);
+            const pct = ((amount / totalBudget) * 100).toFixed(1);
+            document.getElementById('pocket-percent').value = pct;
+        }
+
+        function setQuickPocketPercent(pctVal) {
+            const pctEl = document.getElementById('pocket-percent');
+            if (pctEl) {
+                pctEl.value = pctVal;
+                syncPocketPercentToAmount();
+            }
+        }
+
+        function handleSavePocket(e) {
+            e.preventDefault();
+            if (currentRole !== 'admin') return;
+            const editId = document.getElementById('pocket-edit-id').value.trim();
+            const name = document.getElementById('pocket-name').value.trim();
+            const icon = document.getElementById('pocket-icon').value || 'fa-piggy-bank';
+            const target = Math.max(0, Number(document.getElementById('pocket-target').value) || 0);
+
+            if (!name) {
+                showToast('Nama kantong tabungan wajib diisi.', 'error');
+                return;
+            }
+
+            if (editId) {
+                const pocket = appState.pockets.find(p => p.id === editId);
+                if (pocket) {
+                    pocket.name = name;
+                    pocket.icon = icon;
+                    pocket.target = target;
+                }
+                closePocketModal();
+                commitStateChange(`Kantong "${name}" berhasil diperbarui!`);
+            } else {
+                const colors = ['sage', 'blush', 'amber'];
+                const newPocket = {
+                    id: 'pocket-' + Date.now(),
+                    name,
+                    icon,
+                    color: colors[appState.pockets.length % colors.length],
+                    target
+                };
+                appState.pockets.push(newPocket);
+                closePocketModal();
+                commitStateChange(`Kantong baru "${name}" ditambahkan!`);
+            }
+        }
+
+        function openDeletePocketModal(pocketId) {
+            if (currentRole !== 'admin') return;
+            if (appState.pockets.length <= 1) {
+                showToast('Minimal harus tersisa 1 kantong tabungan.', 'error');
+                return;
+            }
+            const pocket = appState.pockets.find(p => p.id === pocketId);
+            if (!pocket) return;
+            pendingDeletePocketId = pocketId;
+            const desc = document.getElementById('delete-pocket-desc');
+            if (desc) {
+                desc.innerHTML = `Yakin menghapus kantong <strong>"${pocket.name}"</strong>? Riwayat transaksi lama yang terkait akan dialihkan ke kantong pertama yang tersisa.`;
+            }
+            const modal = document.getElementById('modal-delete-pocket');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeDeletePocketModal() {
+            pendingDeletePocketId = null;
+            const modal = document.getElementById('modal-delete-pocket');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function confirmDeletePocket() {
+            if (currentRole !== 'admin' || !pendingDeletePocketId) return;
+            if (appState.pockets.length <= 1) {
+                closeDeletePocketModal();
+                return;
+            }
+            const deletedPocket = appState.pockets.find(p => p.id === pendingDeletePocketId);
+            appState.pockets = appState.pockets.filter(p => p.id !== pendingDeletePocketId);
+            const fallbackPocketId = appState.pockets[0].id;
+
+            appState.transactions.forEach(t => {
+                if (t.pocketId === pendingDeletePocketId) {
+                    t.pocketId = fallbackPocketId;
+                }
+            });
+            appState.vendors.forEach(v => {
+                if (v.pocketId === pendingDeletePocketId) {
+                    v.pocketId = fallbackPocketId;
+                }
+            });
+
+            closeDeletePocketModal();
+            commitStateChange(`Kantong "${deletedPocket ? deletedPocket.name : ''}" dihapus.`);
+        }
+
         function openAddVendorModal() {
             if (currentRole !== 'admin') return;
             const modal = document.getElementById('modal-vendor');
@@ -2060,10 +2333,12 @@
             });
 
             const grid = document.getElementById('savings-pockets-grid');
+            const totalBudget = Math.max(1, Number(appState.profile.targetTotal) || 120000000);
             grid.innerHTML = appState.pockets.map((p, idx) => {
                 const { saved, spent, net } = getPocketNetSaved(p.id);
                 const target = Math.max(1, Number(p.target) || 1);
                 const pct = Math.min(100, (saved / target) * 100);
+                const sharePct = ((Number(p.target) || 0) / totalBudget * 100).toFixed(1);
                 const cardThemes = [
                     { bg: 'bg-sage-50/90 border-sage-200', iconBg: 'bg-sage-200/70 text-sage-800', bar: 'bg-sage-600' },
                     { bg: 'bg-blush-50/90 border-blush-200', iconBg: 'bg-blush-200/70 text-blush-800', bar: 'bg-blush-500' },
@@ -2080,10 +2355,18 @@
                                     </div>
                                     <div class="min-w-0">
                                         <h4 class="font-bold text-gray-900 text-xs sm:text-sm truncate">${p.name}</h4>
-                                        <div class="text-[11px] text-gray-500">Target: ${formatRupiah(p.target)}</div>
+                                        <div class="text-[11px] text-gray-500">Target: ${formatRupiah(p.target)} <span class="font-bold text-sage-800">(${sharePct}%)</span></div>
                                     </div>
                                 </div>
-                                <span class="text-xs font-extrabold text-sage-800 bg-cream-50/90 border border-sage-200/80 px-2 py-0.5 rounded-lg shrink-0">${pct.toFixed(0)}%</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span class="text-xs font-extrabold text-sage-800 bg-cream-50/90 border border-sage-200/80 px-2 py-0.5 rounded-lg">${pct.toFixed(0)}%</span>
+                                    <button type="button" onclick="window.openPocketModal('${p.id}')" class="admin-only ${currentRole !== 'admin' ? 'hidden' : ''} w-7 h-7 rounded-lg bg-white/80 hover:bg-sage-200 text-sage-800 flex items-center justify-center transition cursor-pointer" title="Edit Kantong & Persentase">
+                                        <i class="fa-solid fa-pen text-[10px]"></i>
+                                    </button>
+                                    <button type="button" onclick="window.openDeletePocketModal('${p.id}')" class="admin-only ${currentRole !== 'admin' ? 'hidden' : ''} w-7 h-7 rounded-lg bg-white/80 hover:bg-blush-200 text-blush-700 flex items-center justify-center transition cursor-pointer" title="Hapus Kantong">
+                                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="mt-3">
                                 <div class="flex justify-between text-xs mb-1">
@@ -2143,6 +2426,23 @@
             const totalTarget = Math.max(1, Number(appState.profile.targetTotal) || 120000000);
             document.getElementById('budget-tab-total-display').textContent = formatRupiah(totalTarget);
 
+            const sumPocketTargets = appState.pockets.reduce((s, p) => s + (Number(p.target) || 0), 0);
+            const totalAllocPct = ((sumPocketTargets / totalTarget) * 100).toFixed(1);
+            const diffBudget = totalTarget - sumPocketTargets;
+
+            const summaryEl = document.getElementById('budget-allocation-summary');
+            if (summaryEl) {
+                const isExact = Math.abs(diffBudget) < 10000;
+                summaryEl.innerHTML = `
+                    <div class="font-bold text-stone-800">
+                        Total Alokasi Semua Kantong: <span class="${isExact ? 'text-sage-800' : 'text-blush-700'} font-extrabold">${totalAllocPct}%</span> (${formatRupiah(sumPocketTargets)})
+                    </div>
+                    <div class="font-semibold ${isExact ? 'text-sage-800' : 'text-blush-700'}">
+                        ${isExact ? '✓ Pas 100% sesuai target total' : diffBudget > 0 ? `Sisa belum teralokasi: ${formatRupiah(diffBudget)}` : `Melebihi target total: ${formatRupiah(Math.abs(diffBudget))}`}
+                    </div>
+                `;
+            }
+
             const tbody = document.getElementById('budget-allocation-tbody');
             tbody.innerHTML = appState.pockets.map(p => {
                 const { saved } = getPocketNetSaved(p.id);
@@ -2159,7 +2459,11 @@
                             </span>
                             ${p.name}
                         </td>
-                        <td class="py-3.5 px-4 text-center font-semibold text-gray-600">${sharePct}%</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <button type="button" onclick="window.openPocketModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-sage-100 hover:bg-sage-200 text-sage-900 font-bold border border-sage-300 transition cursor-pointer" title="Klik untuk ubah persentase">
+                                ${sharePct}%
+                            </button>
+                        </td>
                         <td class="py-3.5 px-4 text-right font-extrabold text-gray-900">${formatRupiah(target)}</td>
                         <td class="py-3.5 px-4 text-right font-bold text-sage-700">${formatRupiah(saved)}</td>
                         <td class="py-3.5 px-4 text-right font-semibold ${gap > 0 ? 'text-blush-600' : 'text-sage-600'}">
@@ -2169,6 +2473,16 @@
                             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${readyPct >= 100 ? 'bg-sage-100 text-sage-800' : 'bg-cream-100 text-gray-700'}">
                                 ${readyPct}%
                             </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center admin-only ${currentRole !== 'admin' ? 'hidden' : ''}">
+                            <div class="inline-flex items-center gap-1">
+                                <button type="button" onclick="window.openPocketModal('${p.id}')" class="w-7 h-7 rounded-lg hover:bg-sage-200 text-sage-800 transition cursor-pointer" title="Edit Kantong & Persentase">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" onclick="window.openDeletePocketModal('${p.id}')" class="w-7 h-7 rounded-lg hover:bg-blush-100 text-blush-700 transition cursor-pointer" title="Hapus Kantong">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -2421,6 +2735,15 @@
             deleteTransaction,
             renderTransactions,
             applyStandardAllocation,
+            openPocketModal,
+            closePocketModal,
+            syncPocketPercentToAmount,
+            syncPocketAmountToPercent,
+            setQuickPocketPercent,
+            handleSavePocket,
+            openDeletePocketModal,
+            closeDeletePocketModal,
+            confirmDeletePocket,
             openAddVendorModal,
             closeAddVendorModal,
             handleAddVendor,
@@ -2438,6 +2761,8 @@
                 closeEditTargetModal();
                 closeAdminPinModal();
                 closeChangePinModal();
+                closePocketModal();
+                closeDeletePocketModal();
                 closeAddVendorModal();
                 closeResetModal();
             }
