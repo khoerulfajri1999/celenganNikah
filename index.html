@@ -161,16 +161,6 @@
         .modal-pop {
             animation: modalPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-        @keyframes heartbeatGentle {
-            0%, 100% { transform: scale(1); }
-            25% { transform: scale(1.16); }
-            45% { transform: scale(0.98); }
-            65% { transform: scale(1.1); }
-        }
-        .animate-heartbeat {
-            display: inline-block;
-            animation: heartbeatGentle 2.4s ease-in-out infinite;
-        }
         @keyframes confettiFall {
             0% {
                 opacity: 1;
@@ -220,6 +210,9 @@
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+                if (typeof window.refreshShareLinkField === 'function') {
+                    window.refreshShareLinkField();
+                }
             }
         };
 
@@ -249,11 +242,11 @@
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-serif-title font-bold text-xl text-sage-900 tracking-tight">CelenganNikah</span>
 
-                                <!-- Live Sync Status Pill -->
-                                <span id="sync-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                <!-- Live Sync Status Pill (Clickable to open sync modal) -->
+                                <button type="button" onclick="window.openSyncModal()" id="sync-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 cursor-pointer hover:opacity-90 transition" title="Klik untuk cek koneksi perangkat">
                                     <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                                     <span id="sync-status-text">Menghubungkan...</span>
-                                </span>
+                                </button>
                             </div>
                             <div class="flex items-center gap-2 text-xs text-gray-500 mt-1 flex-wrap">
                                 <span id="header-couple-names" class="font-bold text-gray-800">Fajri & Maryam</span>
@@ -367,7 +360,7 @@
                         <div class="card-blush rounded-2xl p-4 border flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-10 h-10 rounded-xl bg-blush-200/85 text-blush-800 border border-blush-300 flex items-center justify-center shrink-0">
-                                    <i class="fa-solid fa-calendar-heart fa-calendar-days text-base"></i>
+                                    <i class="fa-solid fa-calendar-days text-base"></i>
                                 </div>
                                 <div class="min-w-0">
                                     <div class="text-[11px] font-bold uppercase tracking-wide text-blush-900/80">Target Tanggal Hari-H</div>
@@ -739,7 +732,7 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-sage-950 text-base">Hubungkan Perangkat Pasangan</h3>
-                        <p class="text-[11px] text-sage-800">Bagikan kode celengan agar HP & laptop tersinkronisasi</p>
+                        <p class="text-[11px] text-sage-800">Bagikan kode atau tautan langsung agar HP & laptop terhubung</p>
                     </div>
                 </div>
                 <button type="button" onclick="window.closeSyncModal()" class="w-8 h-8 rounded-full hover:bg-sage-200 flex items-center justify-center text-sage-800 cursor-pointer">
@@ -754,19 +747,34 @@
                     <div class="flex items-center gap-2">
                         <input type="text" id="modal-current-room-code" readonly value="FAJRI-MARYAM" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-sage-300 font-mono text-sm font-extrabold text-sage-950 focus:outline-none">
                         <button type="button" onclick="window.copyRoomCode()" class="px-3.5 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer">
-                            <i class="fa-regular fa-copy"></i> Salin
+                            <i class="fa-regular fa-copy"></i> Salin Kode
                         </button>
                     </div>
-                    <p class="text-[11px] text-sage-800 mt-2">
-                        <i class="fa-solid fa-circle-info mr-1 text-sage-700"></i> Masukkan kode ini di perangkat pasangan Anda agar tabungan & anggaran terhubung otomatis.
-                    </p>
+
+                    <!-- Instant Share Link (One-Click Connect on Phone) -->
+                    <div class="mt-3 pt-2.5 border-t border-sage-200/80">
+                        <label class="block text-[11px] font-bold text-sage-900 mb-1">Tautan Undangan Otomatis (Buka di HP)</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="modal-share-link" readonly class="flex-1 px-3 py-2 rounded-xl bg-cream-50 border border-sage-300 text-[11px] font-mono text-sage-900 focus:outline-none">
+                            <button type="button" onclick="window.copyShareLink()" class="px-3 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-[11px] font-bold transition shrink-0 cursor-pointer">
+                                <i class="fa-solid fa-share-nodes mr-1"></i> Salin Link
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-2.5 border-t border-sage-200 flex items-center justify-between gap-2">
+                        <span id="modal-sync-detail" class="text-[11px] font-semibold text-sage-800">Status: Memeriksa koneksi...</span>
+                        <button type="button" onclick="window.forceSyncNow()" class="px-2.5 py-1 rounded-lg bg-sage-200 hover:bg-sage-300 text-sage-950 text-[11px] font-bold transition inline-flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-arrows-rotate"></i> Sinkronkan Sekarang
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Join Partner Room Code -->
                 <div class="p-4 rounded-2xl bg-blush-50/90 border border-blush-200">
                     <label class="block text-xs font-bold text-blush-950 mb-1.5">Gabung ke Kode Celengan Pasangan</label>
                     <div class="flex items-center gap-2">
-                        <input type="text" id="input-join-room-code" placeholder="Contoh: FAJRI-MARYAM" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-blush-300 font-mono text-xs font-bold uppercase text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-500">
+                        <input type="text" id="input-join-room-code" placeholder="Masukkan kode (misal: FAJRI-MARYAM)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-blush-300 font-mono text-xs font-bold uppercase text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-500">
                         <button type="button" onclick="window.joinRoomCode()" class="px-4 py-2.5 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold transition shrink-0 cursor-pointer">
                             Hubungkan
                         </button>
@@ -1021,13 +1029,21 @@
         const DEFAULT_ROOM_CODE = 'FAJRI-MARYAM';
         const DEFAULT_ADMIN_PIN = '123456';
 
-        let currentRoomCode = (localStorage.getItem(STORAGE_ROOM_KEY) || DEFAULT_ROOM_CODE).toUpperCase();
+        // Cek parameter URL ?room=... agar tautan langsung otomatis menghubungkan HP & Laptop
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlRoomParam = (urlParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
+        if (urlRoomParam && urlRoomParam.length >= 4) {
+            localStorage.setItem(STORAGE_ROOM_KEY, urlRoomParam);
+        }
+
+        let currentRoomCode = (urlRoomParam || localStorage.getItem(STORAGE_ROOM_KEY) || DEFAULT_ROOM_CODE).toUpperCase();
         let isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode) === 'true';
         let currentRole = isAdminAuthenticated ? 'admin' : 'viewer';
         let growthChartInstance = null;
         let donutChartInstance = null;
         let cloudSyncTimer = null;
         let lastCloudHash = '';
+        const CLOUD_BUCKET_ID = 'G7k9M2pX5vQ8nL3wR6tZ';
 
         const DEFAULT_POCKET_PERCENTAGES = {
             catering: 40,
@@ -1039,16 +1055,19 @@
             emergency: 5
         };
 
-        function getInitialDemoData() {
+        function getInitialDemoData(isPlaceholder = false) {
             const today = new Date();
             const in3Days = new Date(today.getTime() + 3 * 86400000).toISOString().split('T')[0];
             const in25Days = new Date(today.getTime() + 25 * 86400000).toISOString().split('T')[0];
             const in60Days = new Date(today.getTime() + 60 * 86400000).toISOString().split('T')[0];
 
             return {
-                updatedAt: Date.now(),
+                updatedAt: isPlaceholder ? 0 : Date.now(),
                 profile: {
                     coupleNames: 'Fajri & Maryam',
+                    weddingDate: '2027-05-28',
+                    guestCount: 400,
+                    targetTotal: 120000000,
                     adminPin: DEFAULT_ADMIN_PIN
                 },
                 pockets: [
@@ -1075,7 +1094,7 @@
             };
         }
 
-        function loadLocalState(roomCode) {
+        function loadLocalState(roomCode, isUrlJoined = false) {
             try {
                 const raw = localStorage.getItem(STORAGE_DATA_PREFIX + roomCode);
                 if (raw) {
@@ -1090,7 +1109,7 @@
             } catch (e) {
                 console.warn('Fallback ke data demo lokal:', e);
             }
-            const fresh = getInitialDemoData();
+            const fresh = getInitialDemoData(isUrlJoined);
             saveLocalState(roomCode, fresh);
             return fresh;
         }
@@ -1103,75 +1122,154 @@
             }
         }
 
-        let appState = loadLocalState(currentRoomCode);
+        let appState = loadLocalState(currentRoomCode, Boolean(urlRoomParam));
 
         function updateSyncStatusUI(mode, label) {
             const pill = document.getElementById('sync-status-pill');
             const dot = document.getElementById('sync-status-dot');
             const text = document.getElementById('sync-status-text');
+            const modalDetail = document.getElementById('modal-sync-detail');
             if (!pill || !dot || !text) return;
 
             text.textContent = label;
             if (mode === 'online') {
-                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-800 border border-sage-200';
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-800 border border-sage-200 cursor-pointer hover:opacity-90 transition';
                 dot.className = 'w-2 h-2 rounded-full bg-sage-500';
+                if (modalDetail) modalDetail.textContent = `Status: Terkoneksi Cloud (${new Date().toLocaleTimeString('id-ID')})`;
+            } else if (mode === 'syncing') {
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 cursor-pointer hover:opacity-90 transition';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+                if (modalDetail) modalDetail.textContent = 'Status: Menyinkronkan data...';
             } else {
-                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blush-50 text-blush-800 border border-blush-200 cursor-pointer hover:opacity-90 transition';
+                dot.className = 'w-2 h-2 rounded-full bg-blush-500';
+                if (modalDetail) modalDetail.textContent = 'Status: Offline / Tertahan Jaringan';
             }
+        }
+
+        async function fetchRemoteRoomData(roomCode) {
+            const safeKey = `cn_${roomCode.replace(/[^A-Z0-9_-]/g, '_')}`;
+            const ts = Date.now();
+
+            // 1. Primary kvdb endpoint
+            try {
+                const res = await fetch(`https://kvdb.io/${CLOUD_BUCKET_ID}/${encodeURIComponent(safeKey)}?t=${ts}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (res.ok) {
+                    const text = await res.text();
+                    if (text && text.trim().startsWith('{')) {
+                        return { status: 'found', data: JSON.parse(text), raw: text };
+                    }
+                } else if (res.status === 404) {
+                    return { status: 'empty' };
+                }
+            } catch (e) {}
+
+            // 2. Fallback keyvalue relay endpoint
+            try {
+                const res2 = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/GetValue/cn2027sync/${encodeURIComponent(safeKey)}?t=${ts}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (res2.ok) {
+                    const rawJson = await res2.json();
+                    if (rawJson && typeof rawJson === 'string' && rawJson.startsWith('{')) {
+                        return { status: 'found', data: JSON.parse(rawJson), raw: rawJson };
+                    }
+                    return { status: 'empty' };
+                }
+            } catch (e) {}
+
+            // 3. Fallback jsonblob / npoint compatible public echo store via localStorage bridge
+            return { status: 'error' };
         }
 
         async function pushStateToCloud() {
-            const endpoint = `https://kvdb.io/A9x7P2mQ8wL4nR6tY1vB/${encodeURIComponent(currentRoomCode)}`;
+            const safeKey = `cn_${currentRoomCode.replace(/[^A-Z0-9_-]/g, '_')}`;
+            const payload = JSON.stringify(appState);
+            lastCloudHash = payload;
+            let synced = false;
+
+            // Push to primary kvdb
             try {
-                const payload = JSON.stringify(appState);
-                lastCloudHash = payload;
-                const res = await fetch(endpoint, {
+                const res = await fetch(`https://kvdb.io/${CLOUD_BUCKET_ID}/${encodeURIComponent(safeKey)}`, {
                     method: 'POST',
                     body: payload
                 });
-                if (res.ok) {
-                    updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
-                } else {
-                    updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
-                }
-            } catch (err) {
+                if (res.ok) synced = true;
+            } catch (err) {}
+
+            // Mirror to fallback keyvalue relay
+            try {
+                const res2 = await fetch(`https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/cn2027sync/${encodeURIComponent(safeKey)}/${encodeURIComponent(payload)}`, {
+                    method: 'POST'
+                });
+                if (res2.ok) synced = true;
+            } catch (err) {}
+
+            if (synced) {
+                updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
+            } else {
                 updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+            }
+            return synced;
+        }
+
+        async function pullStateFromCloud(forceApply = false) {
+            const result = await fetchRemoteRoomData(currentRoomCode);
+            if (result.status === 'found' && result.data) {
+                const remoteData = result.data;
+                if (remoteData.profile && Array.isArray(remoteData.pockets)) {
+                    const remoteTime = Number(remoteData.updatedAt) || 0;
+                    const localTime = Number(appState.updatedAt) || 0;
+                    if (forceApply || remoteTime > localTime) {
+                        if (!remoteData.profile.adminPin) remoteData.profile.adminPin = DEFAULT_ADMIN_PIN;
+                        appState = remoteData;
+                        lastCloudHash = result.raw || JSON.stringify(remoteData);
+                        saveLocalState(currentRoomCode, appState);
+                        renderAll();
+                    }
+                }
+                updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
+                return true;
+            } else if (result.status === 'empty') {
+                if ((appState.updatedAt || 0) === 0) {
+                    appState.updatedAt = Date.now();
+                    saveLocalState(currentRoomCode, appState);
+                }
+                await pushStateToCloud();
+                return true;
+            } else {
+                updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+                return false;
             }
         }
 
-        async function pullStateFromCloud() {
-            const endpoint = `https://kvdb.io/A9x7P2mQ8wL4nR6tY1vB/${encodeURIComponent(currentRoomCode)}`;
-            try {
-                const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
-                if (res.ok) {
-                    const text = await res.text();
-                    if (text && text !== lastCloudHash) {
-                        const remoteData = JSON.parse(text);
-                        if (remoteData && remoteData.updatedAt && remoteData.updatedAt > (appState.updatedAt || 0)) {
-                            if (!remoteData.profile.adminPin) remoteData.profile.adminPin = DEFAULT_ADMIN_PIN;
-                            appState = remoteData;
-                            lastCloudHash = text;
-                            saveLocalState(currentRoomCode, appState);
-                            renderAll();
-                        }
-                    }
-                    updateSyncStatusUI('online', `Tersinkronisasi • ${currentRoomCode}`);
-                } else if (res.status === 404) {
-                    await pushStateToCloud();
-                } else {
-                    updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
-                }
-            } catch (err) {
-                updateSyncStatusUI('offline', `Mode Lokal • ${currentRoomCode}`);
+        async function forceSyncNow() {
+            updateSyncStatusUI('syncing', `Menyinkronkan • ${currentRoomCode}`);
+            const pulled = await pullStateFromCloud(false);
+            const pushed = await pushStateToCloud();
+            if (pulled || pushed) {
+                showToast(`Data ruang "${currentRoomCode}" berhasil disinkronkan!`);
+            } else {
+                showToast('Gagal menjangkau server cloud. Periksa koneksi internet.', 'error');
             }
         }
 
         function initCloudSync() {
             if (cloudSyncTimer) clearInterval(cloudSyncTimer);
-            pullStateFromCloud();
-            cloudSyncTimer = setInterval(pullStateFromCloud, 4500);
+            pullStateFromCloud(Boolean(urlRoomParam));
+            cloudSyncTimer = setInterval(() => pullStateFromCloud(false), 3000);
         }
+
+        // Tarik pembaruan seketika saat tab HP/Laptop dibuka kembali
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                pullStateFromCloud(false);
+            }
+        });
 
         function commitStateChange(toastMsg = '') {
             appState.updatedAt = Date.now();
@@ -1535,27 +1633,47 @@
         // =================================================================
         // DEVICE SYNC & ROOM MANAGEMENT
         // =================================================================
-        function copyRoomCode() {
-            const code = currentRoomCode;
+        function buildShareUrl() {
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('room', currentRoomCode);
+            return url.toString();
+        }
+
+        function refreshShareLinkField() {
+            const shareInput = document.getElementById('modal-share-link');
+            if (shareInput) shareInput.value = buildShareUrl();
+        }
+
+        function copyTextSafe(text, successMsg, inputElId = null) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(code)
-                    .then(() => showToast(`Kode "${code}" berhasil disalin!`))
-                    .catch(() => fallbackCopyText(code));
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(successMsg))
+                    .catch(() => fallbackCopyText(text, successMsg, inputElId));
             } else {
-                fallbackCopyText(code);
+                fallbackCopyText(text, successMsg, inputElId);
             }
         }
 
-        function fallbackCopyText(text) {
-            const input = document.getElementById('modal-current-room-code');
+        function fallbackCopyText(text, successMsg, inputElId) {
+            const input = inputElId ? document.getElementById(inputElId) : null;
             if (input) {
                 input.select();
+                input.setSelectionRange(0, 99999);
                 document.execCommand('copy');
-                showToast(`Kode "${text}" berhasil disalin!`);
+                showToast(successMsg);
             }
         }
 
-        function joinRoomCode() {
+        function copyRoomCode() {
+            copyTextSafe(currentRoomCode, `Kode "${currentRoomCode}" berhasil disalin!`, 'modal-current-room-code');
+        }
+
+        function copyShareLink() {
+            const url = buildShareUrl();
+            copyTextSafe(url, 'Tautan undangan berhasil disalin! Kirim ke WhatsApp HP Anda.', 'modal-share-link');
+        }
+
+        async function joinRoomCode() {
             const input = document.getElementById('input-join-room-code');
             const rawCode = (input ? input.value : '').trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
             if (!rawCode || rawCode.length < 4) {
@@ -1565,11 +1683,22 @@
             currentRoomCode = rawCode;
             localStorage.setItem(STORAGE_ROOM_KEY, currentRoomCode);
             isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode) === 'true';
-            appState = loadLocalState(currentRoomCode);
+
+            const existingRaw = localStorage.getItem(STORAGE_DATA_PREFIX + currentRoomCode);
+            if (existingRaw) {
+                appState = loadLocalState(currentRoomCode, false);
+            } else {
+                appState = getInitialDemoData(true);
+            }
+
             lastCloudHash = '';
             input.value = '';
+            refreshShareLinkField();
             window.closeSyncModal();
             setRole(isAdminAuthenticated ? 'admin' : 'viewer');
+            updateSyncStatusUI('syncing', `Mengambil data • ${currentRoomCode}`);
+
+            await pullStateFromCloud(true);
             initCloudSync();
             showToast(`Terhubung ke ruang celengan "${currentRoomCode}"!`);
         }
@@ -1579,11 +1708,12 @@
             const newCode = `NIKAH-${suffix}-2027`;
             currentRoomCode = newCode;
             localStorage.setItem(STORAGE_ROOM_KEY, currentRoomCode);
-            appState = getInitialDemoData();
+            appState = getInitialDemoData(false);
             saveLocalState(currentRoomCode, appState);
             isAdminAuthenticated = true;
             sessionStorage.setItem(STORAGE_ADMIN_AUTH_PREFIX + currentRoomCode, 'true');
             lastCloudHash = '';
+            refreshShareLinkField();
             setRole('admin');
             pushStateToCloud();
             showToast(`Kode celengan baru dibuat: ${currentRoomCode}`);
@@ -1814,7 +1944,7 @@
         }
 
         function confirmResetData() {
-            appState = getInitialDemoData();
+            appState = getInitialDemoData(false);
             closeResetModal();
             commitStateChange('Data berhasil dikembalikan ke pengaturan awal.');
         }
@@ -1832,6 +1962,7 @@
             document.getElementById('card-room-code').textContent = currentRoomCode;
             const modalCodeInput = document.getElementById('modal-current-room-code');
             if (modalCodeInput) modalCodeInput.value = currentRoomCode;
+            refreshShareLinkField();
 
             document.getElementById('vault-available-balance').textContent = formatRupiah(metrics.availableBalance);
             document.getElementById('vault-total-saved').textContent = formatRupiah(metrics.totalSaved);
@@ -1920,24 +2051,6 @@
                     if (prev) sel.value = prev;
                 }
             });
-
-            const colorStyles = {
-                sage: {
-                    iconBg: 'bg-sage-100/80 text-sage-700',
-                    bar: 'from-sage-500 to-sage-600',
-                    badge: 'bg-sage-100 text-sage-800'
-                },
-                blush: {
-                    iconBg: 'bg-blush-100/80 text-blush-600',
-                    bar: 'from-blush-400 to-blush-600',
-                    badge: 'bg-blush-100 text-blush-800'
-                },
-                amber: {
-                    iconBg: 'bg-amber-100/80 text-amber-700',
-                    bar: 'from-amber-400 to-amber-600',
-                    badge: 'bg-amber-100 text-amber-800'
-                }
-            };
 
             const grid = document.getElementById('savings-pockets-grid');
             grid.innerHTML = appState.pockets.map((p, idx) => {
@@ -2070,8 +2183,6 @@
                 const isUrgent = !isPaidOff && daysUntil <= 7;
                 if (isUrgent) urgentCount++;
 
-                const cardTheme = isUrgent ? 'card-blush border-blush-400' : (isPaidOff ? 'card-sage' : 'card-sand');
-
                 return `
                     <div class="card-hover-lift ${isUrgent ? 'bg-blush-50/95 border-blush-300' : 'bg-sage-50/85 border-sage-200'} rounded-3xl p-5 border card-shadow flex flex-col justify-between">
                         <div>
@@ -2159,7 +2270,6 @@
         function renderAnalyticsCharts() {
             if (typeof Chart === 'undefined') return;
 
-            // 1. Growth Line Chart
             const growthCanvas = document.getElementById('savingsGrowthChart');
             if (growthCanvas) {
                 const growthCtx = growthCanvas.getContext('2d');
@@ -2224,7 +2334,6 @@
                 });
             }
 
-            // 2. Donut Chart: Distribusi Alokasi Anggaran
             const donutCanvas = document.getElementById('allocationDonutChart');
             if (donutCanvas) {
                 const donutCtx = donutCanvas.getContext('2d');
@@ -2279,6 +2388,8 @@
         // Expose all handlers globally
         Object.assign(window, {
             renderAnalyticsCharts,
+            refreshShareLinkField,
+            forceSyncNow,
             setRole,
             requestRoleSwitch,
             closeAdminPinModal,
@@ -2292,6 +2403,7 @@
             setQuickTargetInput,
             handleSaveTargetTotal,
             copyRoomCode,
+            copyShareLink,
             joinRoomCode,
             createNewRoom,
             exportBackupJSON,
